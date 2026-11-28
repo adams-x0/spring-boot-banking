@@ -50,9 +50,9 @@ public class BankUserEntity {
     public BankUserEntity(
             String username,
             String passwordHash,
-            String email,
+            String firstName,
             String lastName,
-            String firstName
+            String email
     ) {
         this.username = username;
         this.passwordHash = passwordHash;

@@ -2,7 +2,7 @@
 
 begin;
 
---Bank application users are seperate from PostgreSQL Login users.
+--Bank application users are separate from PostgreSQL Login users.
 
 create table bank_users (
                             user_id bigint generated always as identity primary key,
