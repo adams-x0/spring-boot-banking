@@ -4,29 +4,30 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
 @NoArgsConstructor //JPA needs a no-argument constructor to load entities.
 @Entity
+@ToString
 @Table(name = "bank_users")
-public class BankUserEntity {
+public class User {
 
-//    Matches PostgreSQL's generated identity primary key.
-//    A new unsaved user has a null ID
-    @Id // Marks this field as the primary key of the entity.
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Don't generate the ID in Java. Let the database generate it when the row is inserted.
-    @Column(name = "user_id") // Maps the Java field to the database column
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
     private Long userId;
 
-    @Column (name = "username", nullable = false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 50)
     private String username;
 
-//    Store the password hash, never the plain-text password.
-    @Column(name = "password_hash", nullable = false, length = 255)
+    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
     @Column(name = "first_name", nullable = false, length = 100)
@@ -35,19 +36,29 @@ public class BankUserEntity {
     @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
 
-    @Column(name = "email", nullable = false, length = 254)
+    @Column(nullable = false, length = 254)
     private String email;
 
-//    New users default to CUSTOMER
-//    The service controls any privileged role assignment.
-    @Column(name = "role", nullable = false, length = 10)
+    @Column(nullable = false, length = 10)
     private String role = "CUSTOMER";
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
-//    Constructor used when registering a new customer.
-    public BankUserEntity(
+    // Accounts owned by this user
+    @ToString.Exclude
+    @ManyToMany
+    @JoinTable(
+            name = "account_owners",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "account_id")
+    )
+    private Set<Account> accounts = new HashSet<>();
+
+
+
+    //    Constructor used when registering a new customer.
+    public User(
             String username,
             String passwordHash,
             String firstName,
@@ -61,7 +72,7 @@ public class BankUserEntity {
         this.firstName = firstName;
     }
 
-    public BankUserEntity(
+    public User(
             String firstName,
             Long userId,
             OffsetDateTime createdAt,
@@ -80,11 +91,12 @@ public class BankUserEntity {
         this.username = username;
     }
 
-//    Supply the timestamp before JPA inserts a new user.
+    //    Supply the timestamp before JPA inserts a new user.
     @PrePersist // Run this method automatically right before the entity is inserted into the database.
     private void initializeCreatedAt() {
         if (createdAt == null) {
             createdAt = OffsetDateTime.now(ZoneOffset.UTC);
         }
     }
+
 }

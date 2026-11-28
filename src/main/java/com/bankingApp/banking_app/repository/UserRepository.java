@@ -1,17 +1,18 @@
 package com.bankingApp.banking_app.repository;
 
-import com.bankingApp.banking_app.repository.entity.BankUserEntity;
+import com.bankingApp.banking_app.repository.entity.User;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
 // Spring Data supplies the implementation at runtime.
 // BankUserEntity is the managed entity; Long is its primary key type.
-public interface BankUserRepository
-    extends JpaRepository<BankUserEntity, Long> {
+public interface UserRepository
+    extends JpaRepository<User, Long> {
 
 //    Used to retrieve a user by username, including during login.
-    Optional<BankUserEntity> findByUsername (String username);
+    Optional<User> findByUsername (String username);
 
 //    Used to check whether a registration username is already taken.
     boolean existsByUsername(String username);

@@ -1,44 +1,69 @@
 package com.bankingApp.banking_app.repository.entity;
 
 
+
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
-
+@Entity
 @Getter
 @Setter
+@ToString
+@Table(name = "accounts")
 public class Account {
 
-    private long accountId;
-    private BigDecimal balance;
-    private String status;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "account_id")
+    private Long accountId;
+
+    @Column(name = "account_type", nullable = false, length = 10)
+    private String accountType = "INDIVIDUAL";
+
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal balance = BigDecimal.ZERO;
+
+    @Column(nullable = false, length = 10)
+    private String status = "PENDING";
+
+    // User who applied for the account
+    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "applied_by", nullable = false)
+    private User appliedBy;
+
+    @Column(name = "applied_at", nullable = false)
     private OffsetDateTime appliedAt;
 
-    // Pending applications have no reviewer or reiew timestamp.
-    private Long reviewedBy;
+    // Employee who reviewed the application
+    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewed_by")
+    private User reviewedBy;
+
+    @Column(name = "reviewed_at")
     private OffsetDateTime reviewedAt;
 
-    public Account() {
-        this.balance = BigDecimal.ZERO;
-        this.status = "PENDING";
-    }
+    // User who cancelled the application
+    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cancelled_by")
+    private User cancelledBy;
 
-    public Account(long accountId,
-                   BigDecimal balance,
-                   String status,
-                   OffsetDateTime appliedAt,
-                   Long reviewedBy,
-                   OffsetDateTime reviewedAt) {
-        this.accountId = accountId;
-        this.balance = balance;
-        this.status = status;
-        this.appliedAt = appliedAt;
-        this.reviewedBy = reviewedBy;
-        this.reviewedAt = reviewedAt;
-    }
+    @Column(name = "cancelled_at")
+    private OffsetDateTime cancelledAt;
 
+    // Users associated with this account
+    @ToString.Exclude
+    @ManyToMany(mappedBy = "accounts")
+    private Set<User> owners = new HashSet<>();
 
 }
+
