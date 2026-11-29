@@ -37,6 +37,22 @@ Implementation branch: `feature/adams-user-management`
 - Shared API error response structure and exception handling.
 - Security configuration protecting other endpoints.
 
+### Manual registration API checks
+
+Saved collection: postman/Banking API.postman_collection.json
+
+Observed responses:
+- Successful registration: 201 Created.
+- Duplicate username: 409 Conflict.
+- Invalid email: 400 Bad Request.
+- Invalid password: 400 Bad Request.
+- Malformed JSON: 400 Bad Request.
+
+The collection contains saved response examples.
+These are manual checks, not automated Postman assertions.
+Password-check unavailability and database side effects still
+require separate verification.
+
 ### Verification
 
 - 78 automated tests passed across:
