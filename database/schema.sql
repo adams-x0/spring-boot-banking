@@ -1,8 +1,23 @@
 --CREATE DATABASE banking_p1;
 
+
+-- secion 1: creating tables
+-- section 2: inserting data
+-- view data at the end
+
+
 begin;
 
---Bank application users are separate from PostgreSQL Login users.
+--Bank application users are seperate from PostgreSQL Login users.
+
+
+--before starting, feel free to start with fresh tables and data.
+drop table if exists bank_users cascade ;
+drop table if exists accounts cascade ;
+drop table if exists account_owners cascade ;
+drop table if exists bank_transactions cascade ;
+
+
 
 create table bank_users (
                             user_id bigint generated always as identity primary key,
@@ -236,3 +251,188 @@ create index idx_transactions_destination_created
     on bank_transactions(destination_account_id, created_at);
 
 commit;
+
+
+
+
+
+
+
+
+
+
+--dummy data
+
+
+
+
+INSERT INTO bank_users (
+    username,
+    password_hash,
+    first_name,
+    last_name,
+    email,
+    role
+)
+VALUES
+    ('emma',  'password1', 'Emma',  'Wys', 'emma@example.com',  'ADMIN'),
+    ('bob',   'password2', 'Bob',   'Smith',   'bob@example.com',   'CUSTOMER'),
+    ('alice', 'password3', 'Alice', 'Brown',   'alice@example.com', 'EMPLOYEE'),
+    ('pepp',  'password4', 'Pepp',  'Siy', 'pepp@example.com',  'CUSTOMER'),
+    ('cami',   'password5', 'Bob',   'Cami',   'cami@example.com',   'CUSTOMER');
+
+
+
+INSERT INTO accounts (
+    account_type,
+    balance,
+    status,
+    applied_by,
+    reviewed_by,
+    reviewed_at
+)
+VALUES
+    (
+        'INDIVIDUAL',
+        500.00,
+        'APPROVED',
+        (SELECT user_id FROM bank_users WHERE username = 'emma'),
+        (SELECT user_id FROM bank_users WHERE username = 'alice'),
+        CURRENT_TIMESTAMP
+    ),
+    (
+        'INDIVIDUAL',
+        200.00,
+        'APPROVED',
+        (SELECT user_id FROM bank_users WHERE username = 'bob'),
+        (SELECT user_id FROM bank_users WHERE username = 'alice'),
+        CURRENT_TIMESTAMP
+    ),
+    (
+        'JOINT',
+        800.00,
+        'APPROVED',
+        (SELECT user_id FROM bank_users WHERE username = 'emma'),
+        (SELECT user_id FROM bank_users WHERE username = 'alice'),
+        CURRENT_TIMESTAMP
+    );
+
+
+
+
+
+
+
+INSERT INTO account_owners (
+    account_id,
+    user_id,
+    ownership_status,
+    invited_at,
+    responded_at
+)
+VALUES
+    (
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'INDIVIDUAL'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'emma')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'emma'),
+        'ACCEPTED',
+        CURRENT_TIMESTAMP - INTERVAL '1 minute',
+        CURRENT_TIMESTAMP
+    ),
+    (
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'INDIVIDUAL'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'bob')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'bob'),
+        'ACCEPTED',
+        CURRENT_TIMESTAMP - INTERVAL '1 minute',
+        CURRENT_TIMESTAMP
+    ),
+    (
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'JOINT'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'emma')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'emma'),
+        'ACCEPTED',
+        CURRENT_TIMESTAMP - INTERVAL '1 minute',
+        CURRENT_TIMESTAMP
+    ),
+    (
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'JOINT'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'emma')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'bob'),
+        'ACCEPTED',
+        CURRENT_TIMESTAMP - INTERVAL '1 minute',
+        CURRENT_TIMESTAMP
+    );
+
+
+
+
+
+
+INSERT INTO bank_transactions (
+    transaction_type,
+    amount,
+    source_account_id,
+    destination_account_id,
+    performed_by
+)
+VALUES
+    (
+        'DEPOSIT',
+        500.00,
+        NULL,
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'INDIVIDUAL'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'emma')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'alice')
+    ),
+    (
+        'DEPOSIT',
+        1000.00,
+        NULL,
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'JOINT'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'emma')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'alice')
+    ),
+    (
+        'TRANSFER',
+        200.00,
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'JOINT'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'emma')
+        ),
+        (
+            SELECT account_id FROM accounts
+            WHERE account_type = 'INDIVIDUAL'
+              AND applied_by = (SELECT user_id FROM bank_users WHERE username = 'bob')
+        ),
+        (SELECT user_id FROM bank_users WHERE username = 'alice')
+    );
+
+
+select * from bank_users;
+
+select * from accounts;
+
+select * from account_owners;
+
+select * from bank_transactions;
+
