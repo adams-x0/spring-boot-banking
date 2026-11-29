@@ -1,5 +1,7 @@
 package com.bankingApp.banking_app.service;
 
+import com.bankingApp.banking_app.dto.CustomerAccountDTO;
+import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,10 +19,27 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-//    get all users from db no matter their role.
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    /**TASK 1 - JT
+     * only EMPLOYEE user type can and is permitted from performing this action.
+     * Employees of the bank should be able to view all of their customers' information.
+     *  Personal information
+     *  Account information
+     *  Account balances
+     * */
+    public List<CustomerAccountDTO> findAllCustomersWithAccountsDetails() {
+        return userRepository.findAllCustomersWithAccountsDetails();
     }
 
 
+
+
+    /**
+     * HELPER METHODs
+     * */
+    public User getUserByUserId(long userId) {
+        return userRepository.getUserByUserId(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+    }
 }
+

@@ -1,9 +1,13 @@
 package com.bankingApp.banking_app.repository;
 
+import com.bankingApp.banking_app.dto.CustomerAccountDTO;
 import com.bankingApp.banking_app.repository.entity.User;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
+import javax.swing.text.html.Option;
+import java.util.List;
 import java.util.Optional;
 
 // Spring Data supplies the implementation at runtime.
@@ -16,6 +20,32 @@ public interface UserRepository
 
 //    Used to check whether a registration username is already taken.
     boolean existsByUsername(String username);
+
+//    get all users by role
+    List<User> findByRole(String role);
+
+
+    @Query("""
+        SELECT new com.bankingApp.banking_app.dto.CustomerAccountDTO(
+            u.userId,
+            u.username,
+            u.firstName,
+            u.role,
+            a.accountId,
+            a.accountType,
+            a.balance,
+            a.status
+        )
+        FROM User u
+        LEFT JOIN Account a
+            ON a.appliedBy = u
+        WHERE u.role = 'CUSTOMER'
+    """)
+    List<CustomerAccountDTO> findAllCustomersWithAccountsDetails();
+
+
+    Optional<User> getUserByUserId(long userId);
+
 }
 
 //"Repository is an interface because Spring Data JPA generates the implementation at runtime. We define the methods we need, such as findByUsername, and Spring creates the concrete class automatically, reducing boilerplate code and allowing us to program against an abstraction rather than a specific implementation."
