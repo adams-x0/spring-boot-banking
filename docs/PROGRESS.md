@@ -1,8 +1,9 @@
 # Project Progress
 
-This document tracks implementation progress, verification, and shared
-changes for the banking API. Update it when completing a checkpoint or
-handing work to another contributor.
+Updated: November 30, 2026
+
+This document tracks implementation, verification, remaining work, and
+shared changes for the banking API.
 
 Completed work may still be on a feature branch. Check the associated
 pull request before assuming it is available on main.
@@ -11,7 +12,7 @@ pull request before assuming it is available on main.
 
 | Contributor | Primary responsibilities |
 | --- | --- |
-| Adam | Registration, authentication, individual and joint applications, customer money operations, admin money operations |
+| Adam | Registration, authentication, individual and joint account applications, customer and admin money operations |
 | Juan | Employee customer/account viewing, approval and denial, admin account viewing/editing and cancellation |
 
 Each contributor owns the service tests and manual API verification
@@ -34,91 +35,104 @@ Implementation branch: `feature/adams-user-management`
 - Duplicate-username handling before insertion and after a database
   uniqueness conflict.
 - Public POST /api/auth/register endpoint.
-- Shared API error response structure and exception handling.
-- Security configuration protecting other endpoints.
+- Shared API error responses and exception handling.
+- Responses exclude passwords and password hashes.
 
-### Manual registration API checks
+### Manual API Verification
 
-Saved collection: postman/Banking API.postman_collection.json
+The Postman collection contains saved examples for:
 
-Observed responses:
-- Successful registration: 201 Created.
-- Duplicate username: 409 Conflict.
-- Invalid email: 400 Bad Request.
-- Invalid password: 400 Bad Request.
-- Malformed JSON: 400 Bad Request.
+| Scenario | Observed status |
+| --- | --- |
+| Successful registration | 201 Created |
+| Duplicate username | 409 Conflict |
+| Invalid email | 400 Bad Request |
+| Invalid password | 400 Bad Request |
+| Malformed JSON | 400 Bad Request |
 
-The collection contains saved response examples.
-These are manual checks, not automated Postman assertions.
-Password-check unavailability and database side effects still
-require separate verification.
+Validation examples use the VALIDATION_FAILED error code.
 
-### Verification
+### Remaining Verification
 
-- 78 automated tests passed across:
-  - Registration service behavior.
-  - Request DTO validation.
-  - Password-checker behavior with simulated HTTP responses.
-- Manual Postman registration returned 201 Created.
-- The response included a generated user ID and CUSTOMER role.
-- The response excluded the password and password hash.
+- Verify the password-check service outage response through the API.
+- Verify database constraints and concurrent duplicate registrations
+  with integration checks.
+- Verify database side effects separately from HTTP responses.
 
-Compilation and mocked tests do not establish database concurrency
-behavior. The successful Postman request verifies the registration
-success path, not every API error response.
+## Authentication and Sessions
 
-### Remaining
+Implementation branch: `feature/adams-user-management`
 
-- Manually verify duplicate username and invalid-input API responses.
-- Verify password-check failure responses.
-- Verify database constraint behavior with integration checks.
-- Review and merge the feature branch.
-- Implement database-backed login.
+### Implemented
 
-## Shared Coordination
+- BankUserDetailsService loads users from the database.
+- BankUserPrincipal carries the user ID and role authorities.
+- AuthenticationManager uses DaoAuthenticationProvider and the existing
+  PBKDF2 password encoder.
+- JSON login through POST /api/auth/login.
+- Successful authentication is saved in the HTTP session.
+- Session ID rotation after login.
+- GET /api/auth/me returns the authenticated user's ID, username,
+  and role.
+- GET /api/auth/csrf provides a CSRF token.
+- Login and logout require a valid CSRF token.
+- POST /api/auth/logout invalidates the session and clears authentication.
+- Incorrect credentials return 401 with INVALID_CREDENTIALS.
+- Authentication infrastructure failures have a generic 503 handler.
+- Authentication responses exclude passwords and password hashes.
 
-Coordinate changes to these files and areas before editing:
+The AuthenticationException import in GlobalExceptionHandler was
+corrected to use Spring Security's exception type. The negative-login
+response now includes the expected JSON error body.
 
-- database/schema.sql
-- Entity mappings and shared repositories
-- SecurityConfig
-- GlobalExceptionHandler and ApiErrorDTO
-- pom.xml and application configuration
+### Manual API Verification
 
-Registration is public. Other endpoints currently require authentication,
-but database-backed login and employee/admin authorization are not
-complete.
+The Postman collection contains saved examples for:
 
-Review schema and account-related changes in the pull request before
-integrating them into another feature branch.
+| Scenario | Observed status |
+| --- | --- |
+| Access current-user endpoint before login | 401 Unauthorized |
+| Retrieve CSRF token | 200 OK |
+| Login with valid credentials | 200 OK |
+| Access current-user endpoint after login | 200 OK |
+| Retrieve a fresh CSRF token after login | 200 OK |
+| Logout | 204 No Content |
+| Access current-user endpoint after logout | 401 Unauthorized |
+| Login with an incorrect password | 401 with INVALID_CREDENTIALS |
+| Login without a CSRF token | 403 Forbidden |
 
-## Development Conventions
+These examples document manual results. They are not automated
+Postman assertions.
 
-- Use Java 17 and the Maven wrapper.
-- Keep credentials outside the repository.
-- Use DB_URL, DB_USERNAME, and DB_PASSWORD environment variables.
-- Return DTOs from controllers rather than JPA entities.
-- Never return or log passwords or password hashes.
-- Use feature branches and pull requests to integrate into main.
-- Record the checks actually performed and any remaining limitations.
-- Current testing focus is service-layer tests and manual Postman checks.
-  Existing DTO and password-checker tests are retained.
+### Remaining Verification
 
-## Next Checkpoints
+- Confirm the combined service test run after the login changes.
+- Manually verify unknown-user login and invalid login request bodies.
+- Verify the authentication infrastructure failure response.
+- Employee/admin endpoint authorization will be verified when those
+  endpoints are implemented.
 
-1. Complete manual registration error-response verification.
-2. Implement database-backed login and authenticated user identity.
-3. Agree on shared account and ownership mappings.
-4. Implement individual and joint account applications.
-5. Develop employee review and money operations in parallel.
+## Automated Test Status
 
-## Checkpoint Update Template
+Previously confirmed passing runs:
 
-### Feature name
+- 78 tests covering registration service behavior, request DTO validation,
+  and password-checker behavior with simulated HTTP responses.
+- 18 tests covering RegistrationServiceTest and BankUserDetailsServiceTest.
 
-- Owner:
-- Branch or pull request:
-- Implemented:
-- Verification performed:
-- Shared files changed:
-- Remaining work:
+These runs overlap and must not be added together as a unique test total.
+
+LoginServiceTest was supplied with six cases covering:
+
+- Successful CUSTOMER, EMPLOYEE, and ADMIN authentication.
+- Incorrect password.
+- Unknown username.
+- Database failure.
+
+The successful-login cases also check credential erasure and confirm
+that login does not write user records.
+
+Run the combined service checkpoint:
+
+```powershell
+.\mvnw.cmd "-Dtest=RegistrationServiceTest,BankUserDetailsServiceTest,LoginServiceTest" test
