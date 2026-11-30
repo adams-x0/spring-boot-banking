@@ -1,22 +1,21 @@
 package com.bankingApp.banking_app.service;
 
-import com.bankingApp.banking_app.controller.dto.AccountResponse;
 import com.bankingApp.banking_app.exception.BadRequestException;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.exception.UnauthorizedException;
 import com.bankingApp.banking_app.repository.AccountRepository;
-
+import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.Account;
+import com.bankingApp.banking_app.repository.entity.Transaction;
 import com.bankingApp.banking_app.repository.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Collections;
-import java.util.List;
 
 @Service
 public class AccountService {
@@ -24,11 +23,13 @@ public class AccountService {
 
     private UserRepository userRepository;
     private AccountRepository accountRepository;
+    private TransactionRepository transactionRepository;
 
     @Autowired
-    public AccountService(UserRepository userRepository, AccountRepository accountRepository) {
+    public AccountService(UserRepository userRepository, AccountRepository accountRepository, TransactionRepository transactionRepository) {
         this.userRepository = userRepository;
         this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
     }
 
 
@@ -37,6 +38,70 @@ public class AccountService {
                 .orElseThrow(() -> new RuntimeException("Account not found"));
     }
 
+
+
+    /**
+     * Withdraw money as admin from customers account
+     *
+     * */
+    public Account withdraw(long accountId, long performedBy, double amount) {
+        BigDecimal withdrawAmount = BigDecimal.valueOf(amount);
+
+        Account account = accountRepository.findByAccountId(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+//        check that user type ADMIN or EMPLOYEE
+        User empOrAdmin = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!empOrAdmin.getRole().equals("ADMIN") && !empOrAdmin.getRole().equals("EMPLOYEE")) {
+            throw new UnauthorizedException("You are not authorized to WITHDRAW. Employee or Admin only.");
+        }
+
+        // Validate withdrawal amount
+        if (withdrawAmount == null || withdrawAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("Withdrawal amount must be greater than zero");
+        }
+
+        // Check account status
+        if (!account.getStatus().equals("APPROVED")) {
+            throw new RuntimeException("Account status does not allow WITHDRAW");
+        }
+
+        // Check sufficient funds
+        if (account.getBalance().compareTo(withdrawAmount) < 0) {
+            throw new RuntimeException("Insufficient funds");
+        }
+
+        // Deduct balance
+        account.setBalance(account.getBalance().subtract(withdrawAmount));
+
+
+        saveTransaction("WITHDRAWAL", amount, account.getAccountId(), performedBy);
+
+//         Save and return updated account
+        return accountRepository.save(account);
+    }
+
+    public Transaction saveTransaction(String transactionType, double amount, long sourceAccountId, long performedBy) {
+
+        BigDecimal transactionAmount = new BigDecimal(amount);
+
+//        get account and user (employee) object from db
+        Account accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
+        User employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
+
+//        set values for transaction object
+        Transaction transaction = new Transaction();
+        transaction.setTransactionType(transactionType);
+        transaction.setAmount(transactionAmount);
+        transaction.setSourceAccount(accountSource);
+        transaction.setPerformedBy(employee);
+
+//        insert current transaction inside the transactions table.
+        transactionRepository.save(transaction);
+
+        return transaction;
+    }
 
 
 

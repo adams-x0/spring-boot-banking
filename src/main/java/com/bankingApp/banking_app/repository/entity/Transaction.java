@@ -44,7 +44,12 @@ public class Transaction {
     @JoinColumn(name = "performed_by", nullable = false)
     private User performedBy;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            insertable = false,
+            updatable = false
+    )
     private OffsetDateTime createdAt;
 
 }
