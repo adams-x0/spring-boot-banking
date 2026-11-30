@@ -1,4 +1,4 @@
-package com.bankingApp.banking_app.dto;
+package com.bankingApp.banking_app.controller.dto;
 
 import lombok.*;
 

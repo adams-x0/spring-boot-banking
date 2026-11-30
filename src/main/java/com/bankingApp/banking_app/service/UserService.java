@@ -1,6 +1,6 @@
 package com.bankingApp.banking_app.service;
 
-import com.bankingApp.banking_app.dto.CustomerAccountDTO;
+import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.User;

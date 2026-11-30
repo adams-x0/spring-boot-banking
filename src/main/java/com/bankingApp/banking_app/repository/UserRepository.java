@@ -1,12 +1,11 @@
 package com.bankingApp.banking_app.repository;
 
-import com.bankingApp.banking_app.dto.CustomerAccountDTO;
+import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
 import com.bankingApp.banking_app.repository.entity.User;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 
