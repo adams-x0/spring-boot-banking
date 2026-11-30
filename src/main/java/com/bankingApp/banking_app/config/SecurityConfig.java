@@ -5,111 +5,130 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+
+import java.util.List;
 
 @Configuration
-// Defines Spring Security beans and application security rules.
 public class SecurityConfig {
 
-//    Build the chain of security filters for my application.
-//multiple filters are linked together.
-//
-//            Plain Text
-//    Request
-//↓
-//    Filter A
-//↓
-//    Filter B
-//↓
-//    Filter C
-//↓
-//    Controller
-@Bean
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        // Stores authentication in the HTTP session.
+        return new HttpSessionSecurityContextRepository();
+//        This object saves and loads the authenticated user from the HTTP session.
+    }
+
+    @Bean
+    public CsrfTokenRepository csrfTokenRepository() {
+        // Stores the expected CSRF token in the HTTP session.
+        return new HttpSessionCsrfTokenRepository();
+//        Stores expected CSRF tokens in session memory.
+    }
+
+    @Bean
+    public SessionAuthenticationStrategy sessionAuthenticationStrategy(
+            CsrfTokenRepository csrfTokenRepository
+    ) {
+        return new CompositeSessionAuthenticationStrategy(
+                List.of(
+                        // Changes an existing session ID after login.
+                        // This protects against session fixation.
+                        new ChangeSessionIdAuthenticationStrategy(),
+
+                        // Clears the pre-login CSRF token.
+                        new CsrfAuthenticationStrategy(csrfTokenRepository)
+                )
+        );
+//        Creates a bean responsible for actions executed after successful login.
+    }
+
+
+    @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
+            HttpSecurity http,
+            SecurityContextRepository securityContextRepository,
+            CsrfTokenRepository csrfTokenRepository
     ) throws Exception {
+
         http
-//            Registration is public and does not use an existing login.
-//            Keep CSRF protection enabled for other endpoints.
-
-//    Cross-Site Request Forgery
-
-//    CSRF protects a logged-in user from being tricked into sending unwanted requests from another website. Spring normally requires a CSRF token for state-changing requests, but registration is public and doesn't use an existing login session, so it's safe to exclude that endpoint from CSRF checks.
-
-                // CSRF protection is enabled by default.
-                // Registration is a public endpoint and users do not yet
-                // have a login session or CSRF token, so exclude only this
-                // endpoint from CSRF checks.
                 .csrf(csrf -> csrf
+                        .csrfTokenRepository(csrfTokenRepository)
+
+                        // Preserve the existing registration exception.
+                        // Login and logout still require a CSRF token.
+//                        Disable CSRF only for:
                         .ignoringRequestMatchers("/api/auth/register")
                 )
 
-                // Define authorization rules for incoming requests.
-                .authorizeHttpRequests(authorize ->  authorize
-                        // Anyone may call POST /api/auth/register.
-                        // No authentication is required.
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/auth/register"
-                        ).permitAll()
-
-                                // Allow Spring's internal error dispatches.
-                                // Without this, an exception could trigger a
-                                // secondary security failure while rendering an
-                                // error response.
-//                        Allow Spring Boot to render error responses.
-                                .dispatcherTypeMatchers(
-                                        DispatcherType.ERROR
-                                ).permitAll()
-
-                                // Every other endpoint requires authentication.
-                                .anyRequest().authenticated()
+                .securityContext(context -> context
+                        .securityContextRepository(securityContextRepository)
+                        .requireExplicitSave(true)
                 )
 
-//                Login behavior will be configured in its own checkpoint.
-                // Disable Spring Security's default HTML login page.
-                // This API will use its own authentication mechanism later.
-                .formLogin(form -> form.disable())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                )
 
-                // Disable browser popup basic authentication.
+                // An API does not need to remember a protected URL
+                // and redirect the user there after login.
+                .requestCache(cache -> cache.disable())
+
+                .authorizeHttpRequests(authorize -> authorize
+                        .dispatcherTypeMatchers(DispatcherType.ERROR)
+                        .permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/auth/register",
+                                "/api/auth/login"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/auth/csrf"
+                        ).permitAll()
+
+                        .anyRequest().authenticated()
+                )
+
+                .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
 
-//                Return an HTTP status instead of redirecting to a login page.
-
-                // When an unauthenticated user accesses a protected
-                // endpoint, return HTTP 401 instead of redirecting
-                // to a login page.
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(
                                 (request, response, exception) ->
-                                        response.sendError(401)
+                                        response.setStatus(401)
                         )
+                        .accessDeniedHandler(
+                                (request, response, exception) ->
+                                        response.setStatus(403)
+                        )
+                )
+
+                // Spring Security handles this endpoint.
+                // No logout controller or service is needed.
+                .logout(logout -> logout
+                        .logoutUrl("/api/auth/logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessHandler(
+                                (request, response, authentication) ->
+                                        response.setStatus(204)
+                        )
+                        .permitAll()
                 );
 
-    // Build and return the configured security filter chain.
         return http.build();
     }
 }
-
-//Big Picture
-//
-// security rules say:
-//
-//Plain Text
-//POST /api/auth/register
-//↓
-//Allowed for everyone
-// 
-//Internal error dispatches
-//↓
-//Allowed
-// 
-//Everything else
-//        ↓
-//Must be authenticated
-// 
-//Don't use default login page
-//Don't use HTTP Basic popup
-//Return 401 when not authenticated
-//
-//That's the entire purpose of this class. It creates the chain of security filters that every incoming request passes through before reaching your controllers.

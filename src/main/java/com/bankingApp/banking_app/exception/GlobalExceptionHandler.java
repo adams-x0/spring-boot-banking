@@ -5,11 +5,13 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.password.CompromisedPasswordException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import org.springframework.security.core.AuthenticationException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -35,7 +37,7 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(
                 new ApiErrorDTO(
-                        "VALIDATION FAILED",
+                        "VALIDATION_FAILED",
                         "Please correct the incorrect fields.",
                         fieldErrors
                 )
@@ -95,7 +97,33 @@ public class GlobalExceptionHandler {
         return error(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "DATABASE_ERROR",
-                "The registration could not be completed."
+                "The database operation could not be completed."
+        );
+    }
+
+    @ExceptionHandler(AuthenticationServiceException.class)
+    public ResponseEntity<ApiErrorDTO> handleAuthenticationUnavailable(
+            AuthenticationServiceException exception
+    ) {
+//        A database or authentication infrastructure failure
+//        should not be reported as an incorrect password.
+
+        return error(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "AUTHENTICATION_UNAVAILABLE",
+                "Login is temporarily unavailable. Please try again."
+        );
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorDTO> handleAuthenticationFailure(
+            AuthenticationException exception
+    ) {
+//        Do not reveal the username exists.
+        return error(
+                HttpStatus.UNAUTHORIZED,
+                "INVALID_CREDENTIALS",
+                "Invalid username or password."
         );
     }
 
