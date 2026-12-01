@@ -14,7 +14,7 @@ import java.time.OffsetDateTime;
 @Setter
 @ToString
 @Table(name = "bank_transactions")
-public class Transaction {
+public class BankTransactionEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

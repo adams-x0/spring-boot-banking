@@ -1,6 +1,5 @@
 package com.bankingApp.banking_app.controller.dto;
 
-import com.bankingApp.banking_app.repository.entity.Transaction;
 import lombok.*;
 
 import java.math.BigDecimal;

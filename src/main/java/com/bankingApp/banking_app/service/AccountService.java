@@ -7,7 +7,7 @@ import com.bankingApp.banking_app.repository.AccountRepository;
 import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
-import com.bankingApp.banking_app.repository.entity.Transaction;
+import com.bankingApp.banking_app.repository.entity.BankTransactionEntity;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -144,12 +144,12 @@ public class AccountService {
         // Find admin
         BankUserEntity admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Admin/Employee not found"));
+                        new ResourceNotFoundException("Admin not found"));
 
         // Verify admin permissions
-        if (!admin.getRole().equals("ADMIN") && !admin.getRole().equals("EMPLOYEE")) {
+        if (!admin.getRole().equals("ADMIN")) {
             throw new UnauthorizedException(
-                    "You are not authorized to approve accounts");
+                    "You are not authorized to approve accounts. ADMIN only");
         }
 
         // Find account
@@ -321,7 +321,7 @@ public class AccountService {
 
 
     //    helper method, implemened successfully. not a requirement.
-    private Transaction saveTransaction(String transactionType, BigDecimal amount, long sourceAccountId, long performedBy) {
+    private BankTransactionEntity saveTransaction(String transactionType, BigDecimal amount, long sourceAccountId, long performedBy) {
 
 
 //        get account and user (employee) object from db
@@ -329,7 +329,7 @@ public class AccountService {
         BankUserEntity employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
 
 //        set values for transaction object
-        Transaction transaction = new Transaction();
+        BankTransactionEntity transaction = new BankTransactionEntity();
         transaction.setTransactionType(transactionType);
         transaction.setAmount(amount);
         transaction.setSourceAccount(accountSource);
