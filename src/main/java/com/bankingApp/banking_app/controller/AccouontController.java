@@ -1,30 +1,88 @@
-//package com.bankingApp.banking_app.controller;
-//
-//
-//import com.bankingApp.banking_app.controller.dto.AccountResponse;
-//import com.bankingApp.banking_app.service.AccountService;
-//import jakarta.validation.Valid;
-//import org.springframework.http.HttpStatus;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.*;
-//
-//@RestController
-//@RequestMapping("/api/v1/students")
-//public class AccouontController {
-//
-//    private final AccountService studentService;
-//
-//    public AccouontController(AccountService studentService) {
-//        this.studentService = studentService;
+package com.bankingApp.banking_app.controller;
+
+
+import com.bankingApp.banking_app.controller.dto.AccountResponseDTO;
+import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
+import com.bankingApp.banking_app.controller.dto.ReviewAccountDTO;
+import com.bankingApp.banking_app.repository.entity.Account;
+import com.bankingApp.banking_app.service.AccountService;
+import com.bankingApp.banking_app.service.UserService;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/bank/")
+public class AccouontController {
+
+    private AccountService accountService;
+    private UserService userService;
+
+    public AccouontController(AccountService studentService, UserService userService) {
+        this.accountService = studentService;
+        this.userService = userService;
+    }
+
+
+    @GetMapping("/customers")
+    public ResponseEntity<List<CustomerAccountDTO>> customerWithAccountDetails() {
+        List<CustomerAccountDTO> customers =
+                userService.findAllCustomersWithAccountsDetails();
+        return ResponseEntity.ok(customers);
+    }
+
+
+
+    @PatchMapping("/accounts/{accountId}/approve")
+    public ResponseEntity<AccountResponseDTO> approveAccount(
+            @PathVariable long accountId,
+            @RequestBody ReviewAccountDTO request) {
+
+        Account account = accountService.approveAccount(
+                accountId,
+                request.getAdminId()
+        );
+
+        return ResponseEntity.ok(AccountResponseDTO.from(account));
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//    @PatchMapping("/accounts/{accountId}/deny")
+//    public ResponseEntity<Account> denyAccount(
+//            @PathVariable long accountId,
+//            ReviewAccountDTO admin) {
+//        Account account = accountService.approveAccount(accountId, admin.getAdminId());
+//        return ResponseEntity.ok(account);
 //    }
-//
-//    @PostMapping
-//    public ResponseEntity<AccountResponse> createBankUser(@Valid @RequestBody CreateBankUserRequest request){
-////        AccountResponse response = studentService.registerStudent(request);
-////        return new ResponseEntity<>(response, HttpStatus.CREATED);
-//    }
-//
-//
-////    add more methods below
-//
-//}
+
+
+    @PatchMapping("/accounts/{accountId}/deny")
+    public ResponseEntity<AccountResponseDTO> denyAccount(
+            @PathVariable long accountId,
+            @RequestBody ReviewAccountDTO request) {
+
+        Account account = accountService.denyAccount(
+                accountId,
+                request.getAdminId()
+        );
+
+        return ResponseEntity.ok(AccountResponseDTO.from(account));
+    }
+
+
+}

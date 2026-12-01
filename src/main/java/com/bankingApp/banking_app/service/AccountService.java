@@ -82,7 +82,7 @@ public class AccountService {
         return accountRepository.save(account);
     }
 
-    public Transaction saveTransaction(String transactionType, double amount, long sourceAccountId, long performedBy) {
+    private Transaction saveTransaction(String transactionType, double amount, long sourceAccountId, long performedBy) {
 
         BigDecimal transactionAmount = new BigDecimal(amount);
 
@@ -116,10 +116,10 @@ public class AccountService {
         // Find admin
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Admin not found"));
+                        new ResourceNotFoundException("Admin/Employee not found"));
 
         // Verify admin permissions
-        if (!admin.getRole().equals("ADMIN")) {
+        if (!admin.getRole().equals("ADMIN") && !admin.getRole().equals("EMPLOYEE")) {
             throw new UnauthorizedException(
                     "You are not authorized to approve accounts");
         }
@@ -152,10 +152,10 @@ public class AccountService {
         // Find admin
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Admin not found"));
+                        new ResourceNotFoundException("Admin/EMPLOYEE not found"));
 
         // Verify admin permissions
-        if (!admin.getRole().equals("ADMIN")) {
+        if (!admin.getRole().equals("ADMIN") && !admin.getRole().equals("EMPLOYEE")) {
             throw new UnauthorizedException(
                     "You are not authorized to approve accounts");
         }
@@ -166,7 +166,7 @@ public class AccountService {
                         new ResourceNotFoundException("Account not found"));
 
         // Verify account status
-        if (!account.getStatus().equals("APPROVED")) {
+        if (!account.getStatus().equals("PENDING")) {
             throw new BadRequestException(
                     "Only APPROVED accounts can be DENIED");
         }

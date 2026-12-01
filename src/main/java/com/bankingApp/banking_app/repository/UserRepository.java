@@ -25,7 +25,7 @@ public interface UserRepository
 
 
     @Query("""
-        SELECT new com.bankingApp.banking_app.dto.CustomerAccountDTO(
+        SELECT new com.bankingApp.banking_app.controller.dto.CustomerAccountDTO(
             u.userId,
             u.username,
             u.firstName,

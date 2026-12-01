@@ -1,0 +1,41 @@
+package com.bankingApp.banking_app.controller.dto;
+
+
+import com.bankingApp.banking_app.repository.entity.Account;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+
+
+@Getter
+@Setter
+@AllArgsConstructor
+public class AccountResponseDTO {
+
+    private Long accountId;
+    private String accountType;
+    private BigDecimal balance;
+    private String status;
+
+    private OffsetDateTime appliedAt;
+    private OffsetDateTime reviewedAt;
+
+    private Long appliedBy;
+    private Long reviewedBy;
+
+    public static AccountResponseDTO from(Account account) {
+        return new AccountResponseDTO(
+                account.getAccountId(),
+                account.getAccountType(),
+                account.getBalance(),
+                account.getStatus(),
+                account.getAppliedAt(),
+                account.getReviewedAt(),
+                account.getAppliedBy().getUserId(),
+                account.getReviewedBy().getUserId()
+        );
+    }
+}
