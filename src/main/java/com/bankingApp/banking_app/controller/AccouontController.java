@@ -78,9 +78,8 @@ public class AccouontController {
 
 
     @PatchMapping("/accounts/transfer")
-    public ResponseEntity<AccountResponseDTO> deposit(
+    public ResponseEntity<AccountResponseDTO> transfer(
             @RequestBody BankAccountTransactionDTO request) {
-        System.out.println(request);
 
         Account account = accountService.transfer(
                 request.getAmount(),
@@ -91,6 +90,37 @@ public class AccouontController {
 
         return ResponseEntity.ok(AccountResponseDTO.from(account));
     }
+
+
+
+    @PatchMapping("/accounts/{accountId}/deposit")
+    public ResponseEntity<AccountResponseDTO> deposit(
+            @PathVariable long accountId,
+            @RequestBody BankAccountTransactionDTO request) {
+
+        Account account = accountService.deposit(
+                accountId,
+                request.getPerformedBy(),
+                request.getAmount()
+        );
+
+        return ResponseEntity.ok(AccountResponseDTO.from(account));
+    }
+
+
+    @PatchMapping("/accounts/{accountId}/cancel")
+    public ResponseEntity<AccountResponseDTO> cancelAccount(
+            @PathVariable long accountId,
+            @RequestBody ReviewAccountDTO request) {
+
+        Account account = accountService.cancelAccount(
+                accountId,
+                request.getAdminId()
+        );
+        return ResponseEntity.ok(AccountResponseDTO.from(account));
+    }
+
+
 
 
 

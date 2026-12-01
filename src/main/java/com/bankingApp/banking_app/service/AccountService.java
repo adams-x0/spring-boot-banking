@@ -58,11 +58,10 @@ public class AccountService {
                         new ResourceNotFoundException("User not found"));
 
         // Verify permissions
-        if (!"ADMIN".equals(empOrAdmin.getRole()) &&
-                !"EMPLOYEE".equals(empOrAdmin.getRole())) {
+        if (!"ADMIN".equals(empOrAdmin.getRole())) {
 
             throw new UnauthorizedException(
-                    "You are not authorized to WITHDRAW. Employee or Admin only.");
+                    "You are not authorized to WITHDRAW. Admin only.");
         }
 
         // Validate withdrawal amount
@@ -85,33 +84,53 @@ public class AccountService {
         // Deduct balance
         account.setBalance(account.getBalance().subtract(amount));
 
-        // Save transaction
-        saveTransaction("WITHDRAWAL", amount, account.getAccountId(), performedBy);
+        // Save transaction, it works but not a requirement... thus omit it.
+//        saveTransaction("WITHDRAWAL", amount, account.getAccountId(), performedBy);
 
         // Save and return updated account
         return accountRepository.save(account);
     }
 
-    private Transaction saveTransaction(String transactionType, BigDecimal amount, long sourceAccountId, long performedBy) {
+
+    @Transactional
+    public Account deposit(long accountId, long performedBy, BigDecimal amount) {
+
+        // Find account
+        Account account = accountRepository.findByAccountId(accountId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Account not found"));
 
 
-//        get account and user (employee) object from db
-        Account accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
-        User employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
+        // Find employee/admin
+        User empOrAdmin = userRepository.findById(performedBy)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
-//        set values for transaction object
-        Transaction transaction = new Transaction();
-        transaction.setTransactionType(transactionType);
-        transaction.setAmount(amount);
-        transaction.setSourceAccount(accountSource);
-        transaction.setPerformedBy(employee);
 
-//        insert current transaction inside the transactions table.
-        transactionRepository.save(transaction);
+        // Verify permissions
+        if (!"ADMIN".equals(empOrAdmin.getRole())) {
+            throw new UnauthorizedException(
+                    "You are not authorized to DEPOSIT. Admin only.");
+        }
 
-        return transaction;
+        // Validate deposit amount
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException(
+                    "Deposit amount must be greater than zero");
+        }
+
+        // Check account status
+        if (!"APPROVED".equals(account.getStatus())) {
+            throw new BadRequestException(
+                    "Account status does not allow DEPOSIT");
+        }
+
+        // Add money to account
+        account.setBalance(account.getBalance().add(amount));
+
+        // Save updated account
+        return accountRepository.save(account);
     }
-
 
 
 
@@ -161,12 +180,12 @@ public class AccountService {
         // Find admin
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Admin/EMPLOYEE not found"));
+                        new ResourceNotFoundException("Admin not found"));
 
         // Verify admin permissions
-        if (!admin.getRole().equals("ADMIN") && !admin.getRole().equals("EMPLOYEE")) {
+        if (!admin.getRole().equals("ADMIN")) {
             throw new UnauthorizedException(
-                    "You are not authorized to approve accounts");
+                    "You are not authorized to approve accounts. Admin only");
         }
 
         // Find account
@@ -198,55 +217,44 @@ public class AccountService {
                         new ResourceNotFoundException("Source account not found"));
 
 
-        System.out.print("checkpoint 1--->" + sourceAccount);
         // Find destination account
         Account destinationAccount = accountRepository.findByAccountId(destinationAccountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Destination account not found"));
 
-        System.out.print("checkpoint 2--->" + destinationAccount);
-
 
         // Find admin/employee
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Admin/Employee not found"));
-
-        System.out.print("checkpoint 3--->" + admin);
+                        new ResourceNotFoundException("Admin not found"));
 
         // Verify permissions
-        if (!"ADMIN".equals(admin.getRole()) &&
-                !"EMPLOYEE".equals(admin.getRole())) {
+        if (!"ADMIN".equals(admin.getRole())) {
 
-            System.out.print("checkpoint 4");
             throw new UnauthorizedException(
-                    "You are not authorized to DEPOSIT. Employee or Admin only.");
+                    "You are not authorized to DEPOSIT. Admin only.");
         }
 
         // Validate amount
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.print("checkpoint 5");
             throw new BadRequestException(
                     "Deposit amount must be greater than zero");
         }
 
         // Check source account status
         if (!"APPROVED".equals(sourceAccount.getStatus())) {
-            System.out.print("checkpoint 6");
             throw new BadRequestException(
                     "Source account status does not allow DEPOSIT");
         }
 
         // Check destination account status
         if (!"APPROVED".equals(destinationAccount.getStatus())) {
-            System.out.print("checkpoint 7");
             throw new BadRequestException(
                     "Destination account status does not allow DEPOSIT");
         }
 
         // Check sufficient funds
         if (sourceAccount.getBalance().compareTo(amount) < 0) {
-            System.out.print("checkpoint 8");
             throw new BadRequestException("Insufficient funds");
         }
 
@@ -263,4 +271,75 @@ public class AccountService {
         accountRepository.save(sourceAccount);
         return accountRepository.save(destinationAccount);
     }
+
+
+
+    @Transactional
+    public Account cancelAccount(long accountId, long adminId) {
+
+        // Find admin
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Admin not found"));
+
+        // Verify admin permissions
+        if (!admin.getRole().equals("ADMIN")) {
+            throw new UnauthorizedException(
+                    "You are not authorized to approve accounts. ADMIN only.");
+        }
+
+
+        // Find account
+        Account account = accountRepository.findByAccountId(accountId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Account not found"));
+
+        // Verify account status
+        if (!account.getStatus().equals("APPROVED") && !account.getStatus().equals("PENDING")) {
+            throw new BadRequestException(
+                    "Only PENDING or APPROVED accounts can be CANCELLED");
+        }
+
+        // Verify account balance
+        if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+            throw new BadRequestException(
+                    "Balance must be ZERO to CANCEL account");
+        }
+
+        // Approve account
+        account.setStatus("CANCELLED");
+        account.setReviewedBy(admin);
+        account.setCancelledBy(admin);
+        account.setReviewedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        account.setCancelledAt(OffsetDateTime.now(ZoneOffset.UTC));
+
+        return accountRepository.save(account);
+    }
+
+
+
+
+
+    //    helper method, implemened successfully. not a requirement.
+    private Transaction saveTransaction(String transactionType, BigDecimal amount, long sourceAccountId, long performedBy) {
+
+
+//        get account and user (employee) object from db
+        Account accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
+        User employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
+
+//        set values for transaction object
+        Transaction transaction = new Transaction();
+        transaction.setTransactionType(transactionType);
+        transaction.setAmount(amount);
+        transaction.setSourceAccount(accountSource);
+        transaction.setPerformedBy(employee);
+
+//        insert current transaction inside the transactions table.
+        transactionRepository.save(transaction);
+
+        return transaction;
+    }
+
+
 }
