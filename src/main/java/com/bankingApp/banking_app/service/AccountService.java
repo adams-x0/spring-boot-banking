@@ -189,5 +189,78 @@ public class AccountService {
     }
 
 
-//    more methods or actions below
+    @Transactional
+    public Account transfer(BigDecimal amount, long sourceAccountId, long destinationAccountId, long adminId) {
+
+        // Find source account
+        Account sourceAccount = accountRepository.findByAccountId(sourceAccountId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Source account not found"));
+
+
+        System.out.print("checkpoint 1--->" + sourceAccount);
+        // Find destination account
+        Account destinationAccount = accountRepository.findByAccountId(destinationAccountId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Destination account not found"));
+
+        System.out.print("checkpoint 2--->" + destinationAccount);
+
+
+        // Find admin/employee
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Admin/Employee not found"));
+
+        System.out.print("checkpoint 3--->" + admin);
+
+        // Verify permissions
+        if (!"ADMIN".equals(admin.getRole()) &&
+                !"EMPLOYEE".equals(admin.getRole())) {
+
+            System.out.print("checkpoint 4");
+            throw new UnauthorizedException(
+                    "You are not authorized to DEPOSIT. Employee or Admin only.");
+        }
+
+        // Validate amount
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            System.out.print("checkpoint 5");
+            throw new BadRequestException(
+                    "Deposit amount must be greater than zero");
+        }
+
+        // Check source account status
+        if (!"APPROVED".equals(sourceAccount.getStatus())) {
+            System.out.print("checkpoint 6");
+            throw new BadRequestException(
+                    "Source account status does not allow DEPOSIT");
+        }
+
+        // Check destination account status
+        if (!"APPROVED".equals(destinationAccount.getStatus())) {
+            System.out.print("checkpoint 7");
+            throw new BadRequestException(
+                    "Destination account status does not allow DEPOSIT");
+        }
+
+        // Check sufficient funds
+        if (sourceAccount.getBalance().compareTo(amount) < 0) {
+            System.out.print("checkpoint 8");
+            throw new BadRequestException("Insufficient funds");
+        }
+
+        // Deduct from source account
+        sourceAccount.setBalance(
+                sourceAccount.getBalance().subtract(amount));
+
+        // Add to destination account
+        destinationAccount.setBalance(
+                destinationAccount.getBalance().add(amount));
+
+
+        // Save updated accounts
+        accountRepository.save(sourceAccount);
+        return accountRepository.save(destinationAccount);
+    }
 }

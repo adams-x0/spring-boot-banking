@@ -76,4 +76,22 @@ public class AccouontController {
         return ResponseEntity.ok(AccountResponseDTO.from(account));
     }
 
+
+    @PatchMapping("/accounts/transfer")
+    public ResponseEntity<AccountResponseDTO> deposit(
+            @RequestBody BankAccountTransactionDTO request) {
+        System.out.println(request);
+
+        Account account = accountService.transfer(
+                request.getAmount(),
+                request.getSourceAccountId(),
+                request.getDestinationAccountId(),
+                request.getPerformedBy()
+        );
+
+        return ResponseEntity.ok(AccountResponseDTO.from(account));
+    }
+
+
+
 }

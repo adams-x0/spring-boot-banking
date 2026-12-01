@@ -13,5 +13,7 @@ import java.math.BigDecimal;
 public class BankAccountTransactionDTO {
     private Long performedBy;
     private BigDecimal amount;
-}
+    private Long sourceAccountId;
+    private Long destinationAccountId;
 
+}
