@@ -53,7 +53,7 @@ public class User {
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "account_id")
     )
-    private Set<Account> accounts = new HashSet<>();
+    private Set<AccountEntity> accounts = new HashSet<>();
 
 
 

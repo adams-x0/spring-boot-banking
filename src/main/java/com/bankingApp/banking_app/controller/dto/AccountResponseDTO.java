@@ -1,7 +1,7 @@
 package com.bankingApp.banking_app.controller.dto;
 
 
-import com.bankingApp.banking_app.repository.entity.Account;
+import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +26,7 @@ public class AccountResponseDTO {
     private Long appliedBy;
     private Long reviewedBy;
 
-    public static AccountResponseDTO from(Account account) {
+    public static AccountResponseDTO from(AccountEntity account) {
         return new AccountResponseDTO(
                 account.getAccountId(),
                 account.getAccountType(),

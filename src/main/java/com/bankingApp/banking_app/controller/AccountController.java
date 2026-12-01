@@ -5,7 +5,7 @@ import com.bankingApp.banking_app.controller.dto.AccountResponseDTO;
 import com.bankingApp.banking_app.controller.dto.BankAccountTransactionDTO;
 import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
 import com.bankingApp.banking_app.controller.dto.ReviewAccountDTO;
-import com.bankingApp.banking_app.repository.entity.Account;
+import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.service.AccountService;
 import com.bankingApp.banking_app.service.UserService;
 
@@ -16,12 +16,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/bank/")
-public class AccouontController {
+public class AccountController {
 
     private AccountService accountService;
     private UserService userService;
 
-    public AccouontController(AccountService studentService, UserService userService) {
+    public AccountController(AccountService studentService, UserService userService) {
         this.accountService = studentService;
         this.userService = userService;
     }
@@ -36,12 +36,12 @@ public class AccouontController {
 
 
 
-    @PatchMapping("/accounts/{accountId}/approve")
+    @PostMapping("/accounts/{accountId}/approve")
     public ResponseEntity<AccountResponseDTO> approveAccount(
             @PathVariable long accountId,
             @RequestBody ReviewAccountDTO request) {
 
-        Account account = accountService.approveAccount(
+        AccountEntity account = accountService.approveAccount(
                 accountId,
                 request.getAdminId()
         );
@@ -50,12 +50,12 @@ public class AccouontController {
     }
 
 
-    @PatchMapping("/accounts/{accountId}/deny")
+    @PostMapping("/accounts/{accountId}/deny")
     public ResponseEntity<AccountResponseDTO> denyAccount(
             @PathVariable long accountId,
             @RequestBody ReviewAccountDTO request) {
 
-        Account account = accountService.denyAccount(
+        AccountEntity account = accountService.denyAccount(
                 accountId,
                 request.getAdminId()
         );
@@ -63,12 +63,12 @@ public class AccouontController {
         return ResponseEntity.ok(AccountResponseDTO.from(account));
     }
 
-    @PatchMapping("/accounts/{accountId}/withdraw")
+    @PostMapping("/accounts/{accountId}/withdraw")
     public ResponseEntity<AccountResponseDTO> withdraw(
             @PathVariable long accountId,
             @RequestBody BankAccountTransactionDTO request) {
 
-        Account account = accountService.withdraw(
+        AccountEntity account = accountService.withdraw(
                 accountId,
                 request.getPerformedBy(),
                 request.getAmount()
@@ -77,11 +77,11 @@ public class AccouontController {
     }
 
 
-    @PatchMapping("/accounts/transfer")
+    @PostMapping("/accounts/transfer")
     public ResponseEntity<AccountResponseDTO> transfer(
             @RequestBody BankAccountTransactionDTO request) {
 
-        Account account = accountService.transfer(
+        AccountEntity account = accountService.transfer(
                 request.getAmount(),
                 request.getSourceAccountId(),
                 request.getDestinationAccountId(),
@@ -93,12 +93,12 @@ public class AccouontController {
 
 
 
-    @PatchMapping("/accounts/{accountId}/deposit")
+    @PostMapping("/accounts/{accountId}/deposit")
     public ResponseEntity<AccountResponseDTO> deposit(
             @PathVariable long accountId,
             @RequestBody BankAccountTransactionDTO request) {
 
-        Account account = accountService.deposit(
+        AccountEntity account = accountService.deposit(
                 accountId,
                 request.getPerformedBy(),
                 request.getAmount()
@@ -108,12 +108,12 @@ public class AccouontController {
     }
 
 
-    @PatchMapping("/accounts/{accountId}/cancel")
+    @PostMapping("/accounts/{accountId}/cancel")
     public ResponseEntity<AccountResponseDTO> cancelAccount(
             @PathVariable long accountId,
             @RequestBody ReviewAccountDTO request) {
 
-        Account account = accountService.cancelAccount(
+        AccountEntity account = accountService.cancelAccount(
                 accountId,
                 request.getAdminId()
         );

@@ -36,7 +36,7 @@ public interface UserRepository
             a.status
         )
         FROM User u
-        LEFT JOIN Account a
+        LEFT JOIN AccountEntity a
             ON a.appliedBy = u
         WHERE u.role = 'CUSTOMER'
     """)

@@ -17,7 +17,7 @@ import java.util.Set;
 @Setter
 @ToString
 @Table(name = "accounts")
-public class Account {
+public class AccountEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

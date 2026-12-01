@@ -6,7 +6,7 @@ import com.bankingApp.banking_app.exception.UnauthorizedException;
 import com.bankingApp.banking_app.repository.AccountRepository;
 import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
-import com.bankingApp.banking_app.repository.entity.Account;
+import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.Transaction;
 import com.bankingApp.banking_app.repository.entity.User;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +33,7 @@ public class AccountService {
     }
 
 
-    public Account getAccountByAccountId(long accountId) {
+    public AccountEntity getAccountByAccountId(long accountId) {
         return accountRepository.findByAccountId(accountId)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
     }
@@ -45,10 +45,10 @@ public class AccountService {
      *
      * */
     @Transactional
-    public Account withdraw(long accountId, long performedBy, BigDecimal amount) {
+    public AccountEntity withdraw(long accountId, long performedBy, BigDecimal amount) {
 
         // Find account
-        Account account = accountRepository.findByAccountId(accountId)
+        AccountEntity account = accountRepository.findByAccountId(accountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Account not found"));
 
@@ -93,10 +93,10 @@ public class AccountService {
 
 
     @Transactional
-    public Account deposit(long accountId, long performedBy, BigDecimal amount) {
+    public AccountEntity deposit(long accountId, long performedBy, BigDecimal amount) {
 
         // Find account
-        Account account = accountRepository.findByAccountId(accountId)
+        AccountEntity account = accountRepository.findByAccountId(accountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Account not found"));
 
@@ -139,7 +139,7 @@ public class AccountService {
      * 2.1 Approving/denying accounts
      * */
     @Transactional
-    public Account approveAccount(long accountId, long adminId) {
+    public AccountEntity approveAccount(long accountId, long adminId) {
 
         // Find admin
         User admin = userRepository.findById(adminId)
@@ -153,7 +153,7 @@ public class AccountService {
         }
 
         // Find account
-        Account account = accountRepository.findByAccountId(accountId)
+        AccountEntity account = accountRepository.findByAccountId(accountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Account not found"));
 
@@ -175,7 +175,7 @@ public class AccountService {
      * 2.1 Approving/denying accounts
      * */
     @Transactional
-    public Account denyAccount(long accountId, long adminId) {
+    public AccountEntity denyAccount(long accountId, long adminId) {
 
         // Find admin
         User admin = userRepository.findById(adminId)
@@ -189,7 +189,7 @@ public class AccountService {
         }
 
         // Find account
-        Account account = accountRepository.findByAccountId(accountId)
+        AccountEntity account = accountRepository.findByAccountId(accountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Account not found"));
 
@@ -209,16 +209,16 @@ public class AccountService {
 
 
     @Transactional
-    public Account transfer(BigDecimal amount, long sourceAccountId, long destinationAccountId, long adminId) {
+    public AccountEntity transfer(BigDecimal amount, long sourceAccountId, long destinationAccountId, long adminId) {
 
         // Find source account
-        Account sourceAccount = accountRepository.findByAccountId(sourceAccountId)
+        AccountEntity sourceAccount = accountRepository.findByAccountId(sourceAccountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Source account not found"));
 
 
         // Find destination account
-        Account destinationAccount = accountRepository.findByAccountId(destinationAccountId)
+        AccountEntity destinationAccount = accountRepository.findByAccountId(destinationAccountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Destination account not found"));
 
@@ -275,7 +275,7 @@ public class AccountService {
 
 
     @Transactional
-    public Account cancelAccount(long accountId, long adminId) {
+    public AccountEntity cancelAccount(long accountId, long adminId) {
 
         // Find admin
         User admin = userRepository.findById(adminId)
@@ -290,7 +290,7 @@ public class AccountService {
 
 
         // Find account
-        Account account = accountRepository.findByAccountId(accountId)
+        AccountEntity account = accountRepository.findByAccountId(accountId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Account not found"));
 
@@ -325,7 +325,7 @@ public class AccountService {
 
 
 //        get account and user (employee) object from db
-        Account accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
+        AccountEntity accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
         User employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
 
 //        set values for transaction object

@@ -1,5 +1,6 @@
 package com.bankingApp.banking_app.repository.entity;
 
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,13 +31,13 @@ public class Transaction {
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "source_account_id")
-    private Account sourceAccount;
+    private AccountEntity sourceAccount;
 
     // Account money goes to
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "destination_account_id")
-    private Account destinationAccount;
+    private AccountEntity destinationAccount;
 
     // User who performed the transaction
     @ToString.Exclude
