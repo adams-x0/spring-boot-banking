@@ -44,47 +44,56 @@ public class AccountService {
      * Withdraw money as admin from customers account
      *
      * */
-    public Account withdraw(long accountId, long performedBy, double amount) {
-        BigDecimal withdrawAmount = BigDecimal.valueOf(amount);
+    @Transactional
+    public Account withdraw(long accountId, long performedBy, BigDecimal amount) {
 
+        // Find account
         Account account = accountRepository.findByAccountId(accountId)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Account not found"));
 
-//        check that user type ADMIN or EMPLOYEE
-        User empOrAdmin = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
+        // Find employee/admin
+        User empOrAdmin = userRepository.findById(performedBy)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
-        if (!empOrAdmin.getRole().equals("ADMIN") && !empOrAdmin.getRole().equals("EMPLOYEE")) {
-            throw new UnauthorizedException("You are not authorized to WITHDRAW. Employee or Admin only.");
+        // Verify permissions
+        if (!"ADMIN".equals(empOrAdmin.getRole()) &&
+                !"EMPLOYEE".equals(empOrAdmin.getRole())) {
+
+            throw new UnauthorizedException(
+                    "You are not authorized to WITHDRAW. Employee or Admin only.");
         }
 
         // Validate withdrawal amount
-        if (withdrawAmount == null || withdrawAmount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new RuntimeException("Withdrawal amount must be greater than zero");
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException(
+                    "Withdrawal amount must be greater than zero");
         }
 
         // Check account status
-        if (!account.getStatus().equals("APPROVED")) {
-            throw new RuntimeException("Account status does not allow WITHDRAW");
+        if (!"APPROVED".equals(account.getStatus())) {
+            throw new BadRequestException(
+                    "Account status does not allow WITHDRAW");
         }
 
         // Check sufficient funds
-        if (account.getBalance().compareTo(withdrawAmount) < 0) {
-            throw new RuntimeException("Insufficient funds");
+        if (account.getBalance().compareTo(amount) < 0) {
+            throw new BadRequestException("Insufficient funds");
         }
 
         // Deduct balance
-        account.setBalance(account.getBalance().subtract(withdrawAmount));
+        account.setBalance(account.getBalance().subtract(amount));
 
-
+        // Save transaction
         saveTransaction("WITHDRAWAL", amount, account.getAccountId(), performedBy);
 
-//         Save and return updated account
+        // Save and return updated account
         return accountRepository.save(account);
     }
 
-    private Transaction saveTransaction(String transactionType, double amount, long sourceAccountId, long performedBy) {
+    private Transaction saveTransaction(String transactionType, BigDecimal amount, long sourceAccountId, long performedBy) {
 
-        BigDecimal transactionAmount = new BigDecimal(amount);
 
 //        get account and user (employee) object from db
         Account accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
@@ -93,7 +102,7 @@ public class AccountService {
 //        set values for transaction object
         Transaction transaction = new Transaction();
         transaction.setTransactionType(transactionType);
-        transaction.setAmount(transactionAmount);
+        transaction.setAmount(amount);
         transaction.setSourceAccount(accountSource);
         transaction.setPerformedBy(employee);
 

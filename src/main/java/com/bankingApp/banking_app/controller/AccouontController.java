@@ -2,6 +2,7 @@ package com.bankingApp.banking_app.controller;
 
 
 import com.bankingApp.banking_app.controller.dto.AccountResponseDTO;
+import com.bankingApp.banking_app.controller.dto.BankAccountTransactionDTO;
 import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
 import com.bankingApp.banking_app.controller.dto.ReviewAccountDTO;
 import com.bankingApp.banking_app.repository.entity.Account;
@@ -49,28 +50,6 @@ public class AccouontController {
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-//    @PatchMapping("/accounts/{accountId}/deny")
-//    public ResponseEntity<Account> denyAccount(
-//            @PathVariable long accountId,
-//            ReviewAccountDTO admin) {
-//        Account account = accountService.approveAccount(accountId, admin.getAdminId());
-//        return ResponseEntity.ok(account);
-//    }
-
-
     @PatchMapping("/accounts/{accountId}/deny")
     public ResponseEntity<AccountResponseDTO> denyAccount(
             @PathVariable long accountId,
@@ -84,5 +63,17 @@ public class AccouontController {
         return ResponseEntity.ok(AccountResponseDTO.from(account));
     }
 
+    @PatchMapping("/accounts/{accountId}/withdraw")
+    public ResponseEntity<AccountResponseDTO> withdraw(
+            @PathVariable long accountId,
+            @RequestBody BankAccountTransactionDTO request) {
+
+        Account account = accountService.withdraw(
+                accountId,
+                request.getPerformedBy(),
+                request.getAmount()
+        );
+        return ResponseEntity.ok(AccountResponseDTO.from(account));
+    }
 
 }
