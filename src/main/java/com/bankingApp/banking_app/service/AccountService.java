@@ -8,7 +8,7 @@ import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.Transaction;
-import com.bankingApp.banking_app.repository.entity.User;
+import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,7 +53,7 @@ public class AccountService {
                         new ResourceNotFoundException("Account not found"));
 
         // Find employee/admin
-        User empOrAdmin = userRepository.findById(performedBy)
+        BankUserEntity empOrAdmin = userRepository.findById(performedBy)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
 
@@ -102,7 +102,7 @@ public class AccountService {
 
 
         // Find employee/admin
-        User empOrAdmin = userRepository.findById(performedBy)
+        BankUserEntity empOrAdmin = userRepository.findById(performedBy)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));
 
@@ -142,7 +142,7 @@ public class AccountService {
     public AccountEntity approveAccount(long accountId, long adminId) {
 
         // Find admin
-        User admin = userRepository.findById(adminId)
+        BankUserEntity admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Admin/Employee not found"));
 
@@ -178,7 +178,7 @@ public class AccountService {
     public AccountEntity denyAccount(long accountId, long adminId) {
 
         // Find admin
-        User admin = userRepository.findById(adminId)
+        BankUserEntity admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Admin not found"));
 
@@ -224,7 +224,7 @@ public class AccountService {
 
 
         // Find admin/employee
-        User admin = userRepository.findById(adminId)
+        BankUserEntity admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Admin not found"));
 
@@ -278,7 +278,7 @@ public class AccountService {
     public AccountEntity cancelAccount(long accountId, long adminId) {
 
         // Find admin
-        User admin = userRepository.findById(adminId)
+        BankUserEntity admin = userRepository.findById(adminId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Admin not found"));
 
@@ -326,7 +326,7 @@ public class AccountService {
 
 //        get account and user (employee) object from db
         AccountEntity accountSource = accountRepository.findByAccountId(sourceAccountId).orElseThrow(() -> new RuntimeException("Account not found"));
-        User employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
+        BankUserEntity employee = userRepository.getUserByUserId(performedBy).orElseThrow(() -> new RuntimeException("User not found"));
 
 //        set values for transaction object
         Transaction transaction = new Transaction();

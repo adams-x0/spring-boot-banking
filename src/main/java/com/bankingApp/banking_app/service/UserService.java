@@ -3,7 +3,7 @@ package com.bankingApp.banking_app.service;
 import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.repository.UserRepository;
-import com.bankingApp.banking_app.repository.entity.User;
+import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -36,7 +36,7 @@ public class UserService {
     /**
      * HELPER METHODs
      * */
-    public User getUserByUserId(long userId) {
+    public BankUserEntity getUserByUserId(long userId) {
         return userRepository.getUserByUserId(userId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("User not found"));

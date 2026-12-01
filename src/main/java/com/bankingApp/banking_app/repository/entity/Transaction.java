@@ -43,7 +43,7 @@ public class Transaction {
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "performed_by", nullable = false)
-    private User performedBy;
+    private BankUserEntity performedBy;
 
     @Column(
             name = "created_at",

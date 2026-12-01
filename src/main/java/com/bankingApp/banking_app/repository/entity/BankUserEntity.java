@@ -17,7 +17,7 @@ import java.util.Set;
 @Entity
 @ToString
 @Table(name = "bank_users")
-public class User {
+public class BankUserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,7 +58,7 @@ public class User {
 
 
     //    Constructor used when registering a new customer.
-    public User(
+    public BankUserEntity(
             String username,
             String passwordHash,
             String firstName,
@@ -72,7 +72,7 @@ public class User {
         this.firstName = firstName;
     }
 
-    public User(
+    public BankUserEntity(
             String firstName,
             Long userId,
             OffsetDateTime createdAt,

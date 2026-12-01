@@ -37,7 +37,7 @@ public class AccountEntity {
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "applied_by", nullable = false)
-    private User appliedBy;
+    private BankUserEntity appliedBy;
 
     @Column(name = "applied_at", nullable = false)
     private OffsetDateTime appliedAt;
@@ -46,7 +46,7 @@ public class AccountEntity {
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewed_by")
-    private User reviewedBy;
+    private BankUserEntity reviewedBy;
 
     @Column(name = "reviewed_at")
     private OffsetDateTime reviewedAt;
@@ -55,7 +55,7 @@ public class AccountEntity {
     @ToString.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cancelled_by")
-    private User cancelledBy;
+    private BankUserEntity cancelledBy;
 
     @Column(name = "cancelled_at")
     private OffsetDateTime cancelledAt;
@@ -63,7 +63,7 @@ public class AccountEntity {
     // Users associated with this account
     @ToString.Exclude
     @ManyToMany(mappedBy = "accounts")
-    private Set<User> owners = new HashSet<>();
+    private Set<BankUserEntity> owners = new HashSet<>();
 
 }
 
