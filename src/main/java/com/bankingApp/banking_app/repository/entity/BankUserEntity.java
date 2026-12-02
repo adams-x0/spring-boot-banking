@@ -7,6 +7,8 @@ import lombok.Setter;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -46,13 +48,18 @@ public class BankUserEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
+//    One user can have multiple ownership records.
+//    Each record links the user to one account.
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<AccountOwnerEntity> ownerships = new HashSet<>();
+
 //    Constructor used when registering a new customer.
     public BankUserEntity(
             String username,
             String passwordHash,
-            String email,
+            String firstName,
             String lastName,
-            String firstName
+            String email
     ) {
         this.username = username;
         this.passwordHash = passwordHash;
@@ -65,7 +72,8 @@ public class BankUserEntity {
             String firstName,
             Long userId,
             OffsetDateTime createdAt,
-            String email, String role,
+            String email,
+            String role,
             String lastName,
             String passwordHash,
             String username
