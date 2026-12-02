@@ -3,7 +3,7 @@ package com.bankingApp.banking_app.service;
 import com.bankingApp.banking_app.controller.dto.AccountApplicationResponseDTO;
 import com.bankingApp.banking_app.repository.AccountOwnerRepository;
 import com.bankingApp.banking_app.repository.AccountRepository;
-import com.bankingApp.banking_app.repository.BankUserRepository;
+import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerId;
@@ -19,12 +19,12 @@ import java.time.ZoneOffset;
 @Service
 public class AccountApplicationService {
 
-    private final BankUserRepository userRepository;
+    private final UserRepository userRepository;
     private final AccountRepository accountRepository;
     private final AccountOwnerRepository ownerRepository;
 
     public AccountApplicationService(
-            BankUserRepository userRepository,
+            UserRepository userRepository,
             AccountRepository accountRepository,
             AccountOwnerRepository ownerRepository
     ) {

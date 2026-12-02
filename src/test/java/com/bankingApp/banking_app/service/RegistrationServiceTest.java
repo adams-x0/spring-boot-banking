@@ -4,7 +4,7 @@ import com.bankingApp.banking_app.controller.dto.RegisterRequestDTO;
 import com.bankingApp.banking_app.controller.dto.UserResponseDTO;
 import com.bankingApp.banking_app.exception.DuplicateUsernameException;
 import com.bankingApp.banking_app.exception.PasswordCheckUnavailableException;
-import com.bankingApp.banking_app.repository.BankUserRepository;
+import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 
 import org.hibernate.exception.ConstraintViolationException;
@@ -34,7 +34,7 @@ class RegistrationServiceTest {
     private static final String PASSWORD = "StrongPassword123";
     private static final String HASH = "encoded-password";
 
-    private BankUserRepository userRepository;
+    private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
     private CompromisedPasswordChecker compromisedPasswordChecker;
 
@@ -43,7 +43,7 @@ class RegistrationServiceTest {
 
     @BeforeEach
     void setUp() {
-        userRepository = mock(BankUserRepository.class);
+        userRepository = mock(UserRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
         compromisedPasswordChecker = mock(CompromisedPasswordChecker.class);
 

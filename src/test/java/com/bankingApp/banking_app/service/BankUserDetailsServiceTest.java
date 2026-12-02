@@ -1,6 +1,6 @@
 package com.bankingApp.banking_app.service;
 
-import com.bankingApp.banking_app.repository.BankUserRepository;
+import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 import com.bankingApp.banking_app.security.BankUserPrincipal;
 
@@ -21,12 +21,12 @@ import static org.mockito.Mockito.*;
 
 class BankUserDetailsServiceTest {
 
-    private BankUserRepository userRepository;
+    private UserRepository userRepository;
     private BankUserDetailsService userDetailsService;
 
     @BeforeEach
     void setUp() {
-        userRepository = mock(BankUserRepository.class);
+        userRepository = mock(UserRepository.class);
         userDetailsService = new BankUserDetailsService(userRepository);
     }
 

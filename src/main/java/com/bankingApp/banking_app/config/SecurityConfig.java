@@ -98,6 +98,21 @@ public class SecurityConfig {
                                 "/api/auth/csrf"
                         ).permitAll()
 
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/bank/customers"
+                        ).hasAnyRole("EMPLOYEE", "ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/bank/accounts/*/approve",
+                                "/api/v1/bank/accounts/*/deny"
+                        ).hasAnyRole("EMPLOYEE", "ADMIN")
+
+                        .requestMatchers(
+                                "/api/v1/bank/**"
+                        ).hasRole("ADMIN")
+
                         .anyRequest().authenticated()
                 )
 

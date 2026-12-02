@@ -1,6 +1,6 @@
 package com.bankingApp.banking_app.service;
 
-import com.bankingApp.banking_app.repository.BankUserRepository;
+import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 
 import com.bankingApp.banking_app.security.BankUserPrincipal;
@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 public class BankUserDetailsService implements UserDetailsService {
 
     // Repository used to load users from the database.
-    private final BankUserRepository userRepository;
+    private final UserRepository userRepository;
 
-    public BankUserDetailsService(BankUserRepository userRepository) {
+    public BankUserDetailsService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 

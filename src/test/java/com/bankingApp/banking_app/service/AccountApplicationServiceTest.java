@@ -3,7 +3,7 @@ package com.bankingApp.banking_app.service;
 import com.bankingApp.banking_app.controller.dto.AccountApplicationResponseDTO;
 import com.bankingApp.banking_app.repository.AccountOwnerRepository;
 import com.bankingApp.banking_app.repository.AccountRepository;
-import com.bankingApp.banking_app.repository.BankUserRepository;
+import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerId;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.*;
 
 class AccountApplicationServiceTest {
 
-    private BankUserRepository userRepository;
+    private UserRepository userRepository;
     private AccountRepository accountRepository;
     private AccountOwnerRepository ownerRepository;
 
@@ -37,7 +37,7 @@ class AccountApplicationServiceTest {
 
     @BeforeEach
     void setUp() {
-        userRepository = mock(BankUserRepository.class);
+        userRepository = mock(UserRepository.class);
         accountRepository = mock(AccountRepository.class);
         ownerRepository = mock(AccountOwnerRepository.class);
 

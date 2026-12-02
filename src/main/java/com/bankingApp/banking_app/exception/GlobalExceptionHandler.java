@@ -149,4 +149,39 @@ public class GlobalExceptionHandler {
                 new ApiErrorDTO(code, message, Map.of())
         );
     }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ApiErrorDTO> handleResourceNotFound(
+            ResourceNotFoundException exception
+    ) {
+        return error(
+                HttpStatus.NOT_FOUND,
+                "RESOURCE_NOT_FOUND",
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ApiErrorDTO> handleBadRequest(
+            BadRequestException exception
+    ) {
+        return error(
+                HttpStatus.BAD_REQUEST,
+                "BAD_REQUEST",
+                exception.getMessage()
+        );
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ApiErrorDTO> handleUnauthorizedOperation(
+            UnauthorizedException exception
+    ) {
+        // This custom exception describes a forbidden operation,
+        // rather than a missing login.
+        return error(
+                HttpStatus.FORBIDDEN,
+                "ACCESS_DENIED",
+                "You do not have permission to perform this operation."
+        );
+    }
 }

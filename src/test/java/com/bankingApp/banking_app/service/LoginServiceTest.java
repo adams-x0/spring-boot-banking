@@ -2,7 +2,7 @@ package com.bankingApp.banking_app.service;
 
 import com.bankingApp.banking_app.config.AuthenticationConfig;
 import com.bankingApp.banking_app.controller.dto.LoginRequestDTO;
-import com.bankingApp.banking_app.repository.BankUserRepository;
+import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
 import com.bankingApp.banking_app.security.BankUserPrincipal;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,13 +28,13 @@ class LoginServiceTest {
     private static final String PASSWORD = "StrongPassword123";
     private static final String PASSWORD_HASH = "stored-password-hash";
 
-    private BankUserRepository userRepository;
+    private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
     private LoginService loginService;
 
     @BeforeEach
     void setUp() {
-        userRepository = mock(BankUserRepository.class);
+        userRepository = mock(UserRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
 
         // Spring's provider creates a dummy hash as part of its
