@@ -42,6 +42,23 @@ public interface AccountOwnerRepository
     Optional<AccountOwnerEntity> findByIdForUpdate(
             @Param("id") AccountOwnerId id
     );
+
+//    Return only accounts where this customer has accepted ownership.
+//    Fetch the relationships used by AccountResponseDTO.
+    @Query("""
+            select account
+            from AccountOwnerEntity  ownership
+            join ownership.account account
+            join fetch account.appliedBy
+            left join fetch account.reviewedBy
+            where ownership.user.userId = :userId
+                and ownership.ownershipStatus = 'ACCEPTED'
+            order by account.accountId
+            """)
+    List<AccountEntity> findAccountsByAcceptedOwner(
+            @Param("userId") Long userId
+    );
+
 }
 // Repository providing CRUD operations for account-owner relationships using a composite key.
 
