@@ -184,4 +184,15 @@ public class GlobalExceptionHandler {
                 "You do not have permission to perform this operation."
         );
     }
+
+    @ExceptionHandler(InvitationConflictException.class)
+    public ResponseEntity<ApiErrorDTO> handleInvitationConflict(
+            InvitationConflictException exception
+    ) {
+        return error(
+                HttpStatus.CONFLICT,
+                "INVITATION_CONFLICT",
+                exception.getMessage()
+        );
+    }
 }
