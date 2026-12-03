@@ -2,31 +2,35 @@ package com.bankingApp.banking_app.service;
 
 import com.bankingApp.banking_app.exception.BadRequestException;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
-import com.bankingApp.banking_app.exception.UnauthorizedException;
+import com.bankingApp.banking_app.repository.AccountOwnerRepository;
 import com.bankingApp.banking_app.repository.AccountRepository;
 import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
+import com.bankingApp.banking_app.repository.entity.AccountOwnerId;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class AccountServiceTest {
+class AccountServiceTest {
 
     @InjectMocks
     private AccountService accountService;
+
+    // Money operations moved into this shared service.
+    @InjectMocks
+    private TransactionService transactionService;
 
     @Mock
     private UserRepository userRepository;
@@ -35,170 +39,137 @@ public class AccountServiceTest {
     private AccountRepository accountRepository;
 
     @Mock
+    private AccountOwnerRepository ownerRepository;
+
+    @Mock
     private TransactionRepository transactionRepository;
 
-    
-    /***
-     * ONE TEST
-     * Testing deposit() from accoutService class.
-     * */
     @Test
-    @DisplayName("Deposit negative amount into account")
-    public void depositNegativeAmount() {
+    void depositNegativeAmount() {
+        BankUserEntity admin = user("ADMIN");
+        when(userRepository.findById(10L))
+                .thenReturn(Optional.of(admin));
 
-        long accountId = 100l;
-        long adminId = 1l;
-        BigDecimal negativeAmount = new BigDecimal(-10);
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> transactionService.deposit(
+                        1L, 10L, new BigDecimal("-10.00")
+                )
+        );
 
-        BankUserEntity admin = new BankUserEntity();
-        admin.setRole("ADMIN");
-        admin.setUserId(adminId);
+        assertEquals(
+                "Amount must be greater than zero.",
+                exception.getMessage()
+        );
 
-
-        AccountEntity account = new AccountEntity();
-        account.setAccountId(accountId);
-        account.setBalance(new BigDecimal("500.00"));
-        account.setStatus("APPROVED");
-
-//        act and assert
-        when(userRepository.findById(adminId)).thenReturn(Optional.of(admin));
-        when(accountRepository.findByAccountId(accountId)).thenReturn((Optional.of(account)));
-
-        BadRequestException exception = assertThrows(BadRequestException.class, ()->accountService.deposit(accountId, adminId, negativeAmount));
-
-        assertEquals("Deposit amount must be greater than zero", exception.getMessage());
-
-//        balance is unchanged becuase transaction did not go through.
-        assertEquals(0, new BigDecimal("500.00").compareTo(account.getBalance()));
-
-        /** Verify account was not saved because NEGATIVE deposit is not allowed
-         * */
-        verify(accountRepository, never()).save(any(AccountEntity.class));
-    }
-
-
-
-    /**
-     * THREE TESTS
-     * Testing withdraw method from Account Service
-     * **/
-    @Test
-    @DisplayName("withdraw fail due to insufficient funds")
-    public void withdrawInsufficientFunds() {
-        // Arrange
-        long accountId = 1L;
-        long performedBy = 10L;
-
-        BigDecimal balance = new BigDecimal("500.00");
-        BigDecimal withdrawAmount = new BigDecimal("600.00");
-
-        BankUserEntity admin = new BankUserEntity();
-        admin.setRole("ADMIN");
-        admin.setUserId(performedBy);
-
-        AccountEntity account = new AccountEntity();
-        account.setBalance(balance);
-        account.setAccountId(accountId);
-        account.setStatus("APPROVED");
-
-//        act and assert
-        when(userRepository.findById(performedBy)).thenReturn(Optional.of(admin));
-        when(accountRepository.findByAccountId(accountId)).thenReturn((Optional.of(account)));
-
-        BadRequestException exception = assertThrows(BadRequestException.class, ()->accountService.withdraw(accountId, performedBy, withdrawAmount));
-
-        assertEquals("Insufficient funds", exception.getMessage());
-
-        /** Verify account was not saved due withdrawing more money from your account than you actually have is not allowed.
-         * */
-        verify(accountRepository, never()).save(any(AccountEntity.class));
+        // Invalid amounts are rejected before loading an account.
+        verifyNoInteractions(accountRepository, transactionRepository);
     }
 
     @Test
-    @DisplayName("unable to WITHDRAW due user's role not ADMIN")
-    public void withdrawNotAdmin() {
-        // Arrange
-        long accountId = 1L;
-        long performedBy = 10L;
+    void withdrawInsufficientFunds() {
+        BankUserEntity admin = user("ADMIN");
+        AccountEntity account = account("APPROVED");
 
-        BigDecimal balance = new BigDecimal("500.00");
-        BigDecimal withdrawAmount = new BigDecimal("600.00");
+        when(userRepository.findById(10L))
+                .thenReturn(Optional.of(admin));
+        when(accountRepository.findByIdForUpdate(1L))
+                .thenReturn(Optional.of(account));
 
-        BankUserEntity admin = new BankUserEntity();
-        admin.setRole("CUSTOMER");
-        admin.setUserId(performedBy);
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> transactionService.withdraw(
+                        1L, 10L, new BigDecimal("600.00")
+                )
+        );
 
-        AccountEntity account = new AccountEntity();
-        account.setBalance(balance);
-        account.setAccountId(accountId);
-        account.setStatus("APPROVED");
-
-//        act and assert
-        when(userRepository.findById(performedBy)).thenReturn(Optional.of(admin));
-        when(accountRepository.findByAccountId(accountId)).thenReturn((Optional.of(account)));
-
-        UnauthorizedException exception = assertThrows(UnauthorizedException.class, ()->accountService.withdraw(accountId, performedBy, withdrawAmount));
-
-        assertEquals("You are not authorized to WITHDRAW. Admin only.", exception.getMessage());
-
-        /** Verify account was not saved because only ADMIN user role is allowed this type of action.
-         * */
-        verify(accountRepository, never()).save(any(AccountEntity.class));
+        assertEquals("Insufficient funds.", exception.getMessage());
+        assertUnchanged(account);
     }
 
     @Test
-    @DisplayName("unable to WITHDRAW due Account's status not APPROVED")
-    public void withdrawInvalidAccountStatus() {
-        // Arrange
-        long accountId = 1L;
-        long performedBy = 10L;
+    void withdrawCustomerWithoutOwnership() {
+        BankUserEntity customer = user("CUSTOMER");
+        AccountEntity account = account("APPROVED");
 
-        BigDecimal balance = new BigDecimal("500.00");
-        BigDecimal withdrawAmount = new BigDecimal("600.00");
+        when(userRepository.findById(10L))
+                .thenReturn(Optional.of(customer));
+        when(accountRepository.findByIdForUpdate(1L))
+                .thenReturn(Optional.of(account));
+        when(ownerRepository.findById(new AccountOwnerId(1L, 10L)))
+                .thenReturn(Optional.empty());
 
-        BankUserEntity admin = new BankUserEntity();
-        admin.setRole("ADMIN");
-        admin.setUserId(performedBy);
+        AccessDeniedException exception = assertThrows(
+                AccessDeniedException.class,
+                () -> transactionService.withdraw(
+                        1L, 10L, new BigDecimal("100.00")
+                )
+        );
 
-        AccountEntity account = new AccountEntity();
-        account.setBalance(balance);
-        account.setAccountId(accountId);
-        account.setStatus("CANCELLED");
+        assertEquals(
+                "You must be an accepted owner of this account.",
+                exception.getMessage()
+        );
 
-//        act and assert
-        when(userRepository.findById(performedBy)).thenReturn(Optional.of(admin));
-        when(accountRepository.findByAccountId(accountId)).thenReturn((Optional.of(account)));
-
-        BadRequestException exception = assertThrows(BadRequestException.class, ()->accountService.withdraw(accountId, performedBy, withdrawAmount));
-
-        assertEquals("Account status does not allow WITHDRAW", exception.getMessage());
-
-        /** Verify account was not saved because accounts with status not APPROVED are not allowed to do any transactions.
-         * */
-        verify(accountRepository, never()).save(any(AccountEntity.class));
+        assertUnchanged(account);
     }
 
-
-
-    /**
-     * ONE TEST
-     * Testing findByAccountFail from AccountService.
-     * **/
     @Test
-    @DisplayName("get Account by ID not found")
-    public void findAccountByIdFail() {
-        // Arrange
-        long accountId = 999L;
-        when(accountRepository.findByAccountId(accountId)).thenReturn(Optional.empty());
+    void withdrawInvalidAccountStatus() {
+        BankUserEntity admin = user("ADMIN");
+        AccountEntity account = account("CANCELLED");
 
-        // Act & Assert
-        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () ->
-                accountService.getAccountByAccountId(accountId));
+        when(userRepository.findById(10L))
+                .thenReturn(Optional.of(admin));
+        when(accountRepository.findByIdForUpdate(1L))
+                .thenReturn(Optional.of(account));
+
+        BadRequestException exception = assertThrows(
+                BadRequestException.class,
+                () -> transactionService.withdraw(
+                        1L, 10L, new BigDecimal("100.00")
+                )
+        );
+
+        assertEquals(
+                "Money operations require approved accounts.",
+                exception.getMessage()
+        );
+
+        assertUnchanged(account);
+    }
+
+    @Test
+    void findAccountByIdFail() {
+        when(accountRepository.findByAccountId(999L))
+                .thenReturn(Optional.empty());
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> accountService.getAccountByAccountId(999L)
+        );
 
         assertEquals("Account not found", exception.getMessage());
     }
 
+    private BankUserEntity user(String role) {
+        BankUserEntity user = new BankUserEntity();
+        user.setUserId(10L);
+        user.setRole(role);
+        return user;
+    }
 
+    private AccountEntity account(String status) {
+        AccountEntity account = new AccountEntity();
+        account.setAccountId(1L);
+        account.setBalance(new BigDecimal("500.00"));
+        account.setStatus(status);
+        return account;
+    }
 
-
+    private void assertUnchanged(AccountEntity account) {
+        assertEquals(new BigDecimal("500.00"), account.getBalance());
+        verify(accountRepository, never()).save(any(AccountEntity.class));
+        verifyNoInteractions(transactionRepository);
+    }
 }

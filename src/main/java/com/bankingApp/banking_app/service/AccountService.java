@@ -38,7 +38,7 @@ public class AccountService {
 
     public AccountEntity getAccountByAccountId(long accountId) {
         return accountRepository.findByAccountId(accountId)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
     }
 
     /**TASK 2 - JT
