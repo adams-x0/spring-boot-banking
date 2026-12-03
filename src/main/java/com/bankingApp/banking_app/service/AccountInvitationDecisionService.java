@@ -11,7 +11,7 @@ import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerId;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import org.springframework.security.access.AccessDeniedException;
