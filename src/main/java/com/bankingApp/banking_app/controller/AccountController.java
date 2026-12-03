@@ -68,55 +68,6 @@ public class AccountController {
         return ResponseEntity.ok(AccountResponseDTO.from(account));
     }
 
-    @PostMapping("/accounts/{accountId}/withdraw")
-    public ResponseEntity<AccountResponseDTO> withdraw(
-            @PathVariable long accountId,
-            @RequestBody BankAccountTransactionDTO request,
-            @AuthenticationPrincipal BankUserPrincipal principal) {
-
-        AccountEntity account = accountService.withdraw(
-                accountId,
-                principal.getUserId(),
-                request.getAmount()
-        );
-        return ResponseEntity.ok(AccountResponseDTO.from(account));
-    }
-
-
-    @PostMapping("/accounts/transfer")
-    public ResponseEntity<AccountResponseDTO> transfer(
-            @RequestBody BankAccountTransactionDTO request,
-            @AuthenticationPrincipal BankUserPrincipal principal
-    ) {
-
-        AccountEntity account = accountService.transfer(
-                request.getAmount(),
-                request.getSourceAccountId(),
-                request.getDestinationAccountId(),
-                principal.getUserId()
-        );
-
-        return ResponseEntity.ok(AccountResponseDTO.from(account));
-    }
-
-
-
-    @PostMapping("/accounts/{accountId}/deposit")
-    public ResponseEntity<AccountResponseDTO> deposit(
-            @PathVariable long accountId,
-            @RequestBody BankAccountTransactionDTO request,
-            @AuthenticationPrincipal BankUserPrincipal principal) {
-
-        AccountEntity account = accountService.deposit(
-                accountId,
-                principal.getUserId(),
-                request.getAmount()
-        );
-
-        return ResponseEntity.ok(AccountResponseDTO.from(account));
-    }
-
-
     @PostMapping("/accounts/{accountId}/cancel")
     public ResponseEntity<AccountResponseDTO> cancelAccount(
             @PathVariable long accountId,
