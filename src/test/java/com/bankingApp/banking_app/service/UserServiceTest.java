@@ -17,6 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
+import com.bankingApp.banking_app.controller.dto.CustomerAccountDTO;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
 
@@ -62,10 +70,82 @@ public class UserServiceTest {
         assertEquals("User not found", exception.getMessage());
     }
 
+    @Test
+    void customerViewIncludesLastNameAndEmail() {
+        CustomerAccountDTO customer = new CustomerAccountDTO(
+                1L,
+                "customer_one",
+                "Test",
+                "Customer",
+                "customer.one@example.com",
+                "CUSTOMER",
+                10L,
+                "INDIVIDUAL",
+                new BigDecimal("125.50"),
+                "APPROVED"
+        );
 
+        when(userRepository.findAllCustomersWithAccountsDetails())
+                .thenReturn(List.of(customer));
 
+        var result = userService.findAllCustomersWithAccountsDetails();
 
+        assertEquals(1, result.size());
+        assertEquals("Customer", result.get(0).getLastName());
+        assertEquals(
+                "customer.one@example.com",
+                result.get(0).getEmail()
+        );
+        assertEquals(
+                new BigDecimal("125.50"),
+                result.get(0).getBalance()
+        );
 
+        verify(userRepository).findAllCustomersWithAccountsDetails();
+    }
+
+    @Test
+    void customerWithoutAccountRemainsInResponse() {
+        CustomerAccountDTO customer = new CustomerAccountDTO(
+                1L,
+                "customer_one",
+                "Test",
+                "Customer",
+                "customer.one@example.com",
+                "CUSTOMER",
+                null,
+                null,
+                null,
+                null
+        );
+
+        when(userRepository.findAllCustomersWithAccountsDetails())
+                .thenReturn(List.of(customer));
+
+        var result = userService.findAllCustomersWithAccountsDetails();
+
+        assertEquals(1, result.size());
+        assertEquals(
+                "customer.one@example.com",
+                result.get(0).getEmail()
+        );
+        assertNull(result.get(0).getAccountId());
+        assertNull(result.get(0).getBalance());
+
+        verify(userRepository).findAllCustomersWithAccountsDetails();
+    }
+
+    @Test
+    void returnsEmptyCustomerList() {
+        when(userRepository.findAllCustomersWithAccountsDetails())
+                .thenReturn(List.of());
+
+        var result = userService.findAllCustomersWithAccountsDetails();
+
+        assertTrue(result.isEmpty());
+
+        verify(userRepository).findAllCustomersWithAccountsDetails();
+    }
 
 
 }

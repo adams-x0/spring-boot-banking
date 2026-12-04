@@ -132,42 +132,43 @@ public class AccountService {
     @Transactional
     public AccountEntity cancelAccount(long accountId, long adminId) {
 
-        // Find admin
         BankUserEntity admin = userRepository.findById(adminId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Admin not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Admin not found."
+                ));
 
-        // Verify admin permissions
-        if (!admin.getRole().equals("ADMIN")) {
+        if (!"ADMIN".equals(admin.getRole())) {
             throw new UnauthorizedException(
-                    "You are not authorized to approve accounts. ADMIN only.");
+                    "Only admins can cancel accounts."
+            );
         }
 
-
-        // Find account
+        // Coordinate cancellation with money operations and account reviews.
         AccountEntity account = accountRepository.findByIdForUpdate(accountId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Account not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Account not found."
+                ));
 
-        // Verify account status
-        if (!account.getStatus().equals("APPROVED") && !account.getStatus().equals("PENDING")) {
+        if (!"PENDING".equals(account.getStatus())
+                && !"APPROVED".equals(account.getStatus())) {
             throw new BadRequestException(
-                    "Only PENDING or APPROVED accounts can be CANCELLED");
+                    "Only pending or approved accounts can be cancelled."
+            );
         }
 
-        // Verify account balance
         if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
             throw new BadRequestException(
-                    "Balance must be ZERO to CANCEL account");
+                    "Account balance must be zero before cancellation."
+            );
         }
 
-        // Approve account
         account.setStatus("CANCELLED");
-        account.setReviewedBy(admin);
         account.setCancelledBy(admin);
-        account.setReviewedAt(OffsetDateTime.now(ZoneOffset.UTC));
         account.setCancelledAt(OffsetDateTime.now(ZoneOffset.UTC));
 
+        // Preserve reviewedBy and reviewedAt:
+        // pending accounts keep them null;
+        // approved accounts retain their original review history.
         return accountRepository.save(account);
     }
 

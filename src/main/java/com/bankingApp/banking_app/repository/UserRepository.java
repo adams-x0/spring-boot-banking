@@ -26,6 +26,8 @@ public interface UserRepository
                 u.userId,
                 u.username,
                 u.firstName,
+                u.lastName,
+                u.email,
                 u.role,
                 a.accountId,
                 a.accountType,

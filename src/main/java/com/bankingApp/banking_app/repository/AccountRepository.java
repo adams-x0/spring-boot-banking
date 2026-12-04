@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
+import java.util.List;
+
 public interface AccountRepository
         extends JpaRepository<AccountEntity, Long> {
 
@@ -31,4 +33,28 @@ public interface AccountRepository
     Optional<AccountEntity> findByIdForUpdate(
             @Param("accountId") Long accountId
     );
+
+    // Query accounts directly: no ownership or status restriction.
+// Fetch the relationships used when building AccountResponseDTO.
+    @Query("""
+        select account
+        from AccountEntity account
+        join fetch account.appliedBy
+        left join fetch account.reviewedBy
+        order by account.accountId
+        """)
+    List<AccountEntity> findAllForAdminView();
+
+    @Query("""
+        select account
+        from AccountEntity account
+        join fetch account.appliedBy
+        left join fetch account.reviewedBy
+        where account.accountId = :accountId
+        """)
+    Optional<AccountEntity> findForAdminViewById(
+            @Param("accountId") Long accountId
+    );
+
+//    These queries include pending, approved, denied, and cancelled accounts—even accounts without ownership records.
 }
