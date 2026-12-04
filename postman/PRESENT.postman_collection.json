@@ -54,75 +54,7 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "01 — Get CSRF Token",
-              "originalRequest": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "0"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Content-Length",
-                  "value": "136"
-                },
-                {
-                  "key": "Date",
-                  "value": "Fri, 04 Dec 2026 10:59:40 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"headerName\": \"X-CSRF-TOKEN\",\n  \"token\": \"9sG7LDwl3C12w875j9PUeW7fUF2Ewykt2nrr6oD0Sd6WwusjwfPZG11DuhVb-vbL7v7gSAq7fT-w9B8A60vT3OLEK-30898V\"\n}"
-            }
-          ]
+          "response": []
         },
         {
           "name": "02 — Register Customer A",
@@ -171,84 +103,7 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "02 — Register Customer A",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"{{customerAUsername}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"firstName\": \"Test\",\r\n  \"lastName\": \"CustomerA\",\r\n  \"email\": \"customer.a@example.com\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/register",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "register"
-                  ]
-                }
-              },
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "0"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Content-Length",
-                  "value": "174"
-                },
-                {
-                  "key": "Date",
-                  "value": "Fri, 04 Dec 2026 11:03:53 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"userId\": 233,\n  \"username\": \"customerA1\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"CustomerA\",\n  \"email\": \"customer.a@example.com\",\n  \"role\": \"CUSTOMER\",\n  \"createdAt\": \"2026-12-04T11:03:53.6413635Z\"\n}"
-            }
-          ]
+          "response": []
         },
         {
           "name": "03 — Register Customer B",
@@ -297,84 +152,7 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "03 — Register Customer B",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"{{customerBUsername}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"firstName\": \"Test\",\r\n  \"lastName\": \"CustomerB\",\r\n  \"email\": \"customer.b@example.com\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/register",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "register"
-                  ]
-                }
-              },
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "0"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Content-Length",
-                  "value": "173"
-                },
-                {
-                  "key": "Date",
-                  "value": "Fri, 04 Dec 2026 11:06:11 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"userId\": 234,\n  \"username\": \"customerB\",\n  \"firstName\": \"Test\",\n  \"lastName\": \"CustomerB\",\n  \"email\": \"customer.b@example.com\",\n  \"role\": \"CUSTOMER\",\n  \"createdAt\": \"2026-12-04T11:06:11.0583347Z\"\n}"
-            }
-          ]
+          "response": []
         },
         {
           "name": "04 — Reject Duplicate Username",
@@ -419,84 +197,7 @@
               ]
             }
           },
-          "response": [
-            {
-              "name": "04 — Reject Duplicate Username",
-              "originalRequest": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"{{customerAUsername}}\",\r\n  \"password\": \"{{password}}\",\r\n  \"firstName\": \"Test\",\r\n  \"lastName\": \"CustomerA\",\r\n  \"email\": \"customer.a@example.com\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/register",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "register"
-                  ]
-                }
-              },
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "X-Content-Type-Options",
-                  "value": "nosniff"
-                },
-                {
-                  "key": "X-XSS-Protection",
-                  "value": "0"
-                },
-                {
-                  "key": "Cache-Control",
-                  "value": "no-cache, no-store, max-age=0, must-revalidate"
-                },
-                {
-                  "key": "Pragma",
-                  "value": "no-cache"
-                },
-                {
-                  "key": "Expires",
-                  "value": "0"
-                },
-                {
-                  "key": "X-Frame-Options",
-                  "value": "DENY"
-                },
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                },
-                {
-                  "key": "Transfer-Encoding",
-                  "value": "chunked"
-                },
-                {
-                  "key": "Date",
-                  "value": "Fri, 04 Dec 2026 11:08:31 GMT"
-                },
-                {
-                  "key": "Keep-Alive",
-                  "value": "timeout=60"
-                },
-                {
-                  "key": "Connection",
-                  "value": "keep-alive"
-                }
-              ],
-              "cookie": [],
-              "body": "{\n  \"code\": \"USERNAME_TAKEN\",\n  \"message\": \"Username is already taken.\",\n  \"fieldErrors\": {}\n}"
-            }
-          ]
+          "response": []
         }
       ]
     },
@@ -675,539 +376,6 @@
               "response": []
             }
           ]
-        },
-        {
-          "name": "Session — Customer B",
-          "item": [
-            {
-              "name": "1 — Get Login CSRF",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        headerName: \"X-CSRF-TOKEN\"",
-                      "    },",
-                      "    save: {",
-                      "        token: \"csrf\"",
-                      "    }",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "2 — Login",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        username: \"{{customerBUsername}}\",",
-                      "        role: \"CUSTOMER\"",
-                      "    },",
-                      "    noCredentials: true",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"{{customerBUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "login"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "3 — Get Fresh CSRF",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        headerName: \"X-CSRF-TOKEN\"",
-                      "    },",
-                      "    save: {",
-                      "        token: \"csrf\"",
-                      "    }",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "4 — Verify Session",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        username: \"{{customerBUsername}}\",",
-                      "        role: \"CUSTOMER\"",
-                      "    },",
-                      "    noCredentials: true",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "me"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Session — Employee",
-          "item": [
-            {
-              "name": "1 — Get Login CSRF",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        headerName: \"X-CSRF-TOKEN\"",
-                      "    },",
-                      "    save: {",
-                      "        token: \"csrf\"",
-                      "    }",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "2 — Login",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        username: \"{{employeeUsername}}\",",
-                      "        role: \"EMPLOYEE\"",
-                      "    },",
-                      "    noCredentials: true",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"{{employeeUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "login"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "3 — Get Fresh CSRF",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        headerName: \"X-CSRF-TOKEN\"",
-                      "    },",
-                      "    save: {",
-                      "        token: \"csrf\"",
-                      "    }",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "4 — Verify Session",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        username: \"{{employeeUsername}}\",",
-                      "        role: \"EMPLOYEE\"",
-                      "    },",
-                      "    noCredentials: true",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "me"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Session — Admin",
-          "item": [
-            {
-              "name": "1 — Get Login CSRF",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        headerName: \"X-CSRF-TOKEN\"",
-                      "    },",
-                      "    save: {",
-                      "        token: \"csrf\"",
-                      "    }",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "2 — Login",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        username: \"{{adminUsername}}\",",
-                      "        role: \"ADMIN\"",
-                      "    },",
-                      "    noCredentials: true",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n  \"username\": \"{{adminUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/login",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "login"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "3 — Get Fresh CSRF",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        headerName: \"X-CSRF-TOKEN\"",
-                      "    },",
-                      "    save: {",
-                      "        token: \"csrf\"",
-                      "    }",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/csrf",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "csrf"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
-              "name": "4 — Verify Session",
-              "event": [
-                {
-                  "listen": "prerequest",
-                  "script": {
-                    "type": "text/javascript",
-                    "exec": [
-                      "pm.variables.set(\"demo\", {",
-                      "    status: 200,",
-                      "    equals: {",
-                      "        username: \"{{adminUsername}}\",",
-                      "        role: \"ADMIN\"",
-                      "    },",
-                      "    noCredentials: true",
-                      "});"
-                    ]
-                  }
-                }
-              ],
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/auth/me",
-                  "host": [
-                    "{{baseUrl}}"
-                  ],
-                  "path": [
-                    "api",
-                    "auth",
-                    "me"
-                  ]
-                }
-              },
-              "response": []
-            }
-          ]
-        },
-        {
-          "name": "Logout",
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.variables.set(\"demo\", {",
-                  "    status: 204",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "logout"
-              ]
-            }
-          },
-          "response": []
         },
         {
           "name": "05 — Apply for Individual Account",
@@ -1390,6 +558,170 @@
       "name": "03 — Joint Invitation",
       "item": [
         {
+          "name": "Session — Customer B",
+          "item": [
+            {
+              "name": "1 — Get Login CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2 — Login",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{customerBUsername}}\",",
+                      "        role: \"CUSTOMER\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{customerBUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3 — Get Fresh CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "4 — Verify Session",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{customerBUsername}}\",",
+                      "        role: \"CUSTOMER\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "01 — View Pending Invitations",
           "event": [
             {
@@ -1431,6 +763,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
                   "pm.variables.set(\"demo\", {",
                   "    status: 200,",
                   "    equals: {",
@@ -1466,6 +807,15 @@
           "event": [
             {
               "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
@@ -1544,6 +894,170 @@
     {
       "name": "04 — Employee Review",
       "item": [
+        {
+          "name": "Session — Employee",
+          "item": [
+            {
+              "name": "1 — Get Login CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2 — Login",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{employeeUsername}}\",",
+                      "        role: \"EMPLOYEE\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{employeeUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3 — Get Fresh CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "4 — Verify Session",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{employeeUsername}}\",",
+                      "        role: \"EMPLOYEE\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
         {
           "name": "01 — View Customer Information",
           "event": [
@@ -1710,6 +1224,179 @@
     {
       "name": "05 — Customer Transactions",
       "item": [
+        {
+          "name": "Session — Customer A",
+          "item": [
+            {
+              "name": "1 — Get Login CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2 — Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      ""
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{customerAUsername}}\",",
+                      "        role: \"CUSTOMER\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{customerAUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3 — Get Fresh CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "4 — Verify Session",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{customerAUsername}}\",",
+                      "        role: \"CUSTOMER\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
         {
           "name": "01 — View My Accounts",
           "event": [
@@ -2222,6 +1909,170 @@
       "name": "07 — Admin Operations",
       "item": [
         {
+          "name": "Session — Admin",
+          "item": [
+            {
+              "name": "1 — Get Login CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2 — Login",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{adminUsername}}\",",
+                      "        role: \"ADMIN\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"username\": \"{{adminUsername}}\",\r\n  \"password\": \"{{password}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3 — Get Fresh CSRF",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        headerName: \"X-CSRF-TOKEN\"",
+                      "    },",
+                      "    save: {",
+                      "        token: \"csrf\"",
+                      "    }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/csrf",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "csrf"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "4 — Verify Session",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"demo\", {",
+                      "    status: 200,",
+                      "    equals: {",
+                      "        username: \"{{adminUsername}}\",",
+                      "        role: \"ADMIN\"",
+                      "    },",
+                      "    noCredentials: true",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auth",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "01 — View All Accounts",
           "event": [
             {
@@ -2266,8 +2117,13 @@
                 "exec": [
                   "pm.variables.set(\"demo\", {",
                   "    status: 200,",
-                  "    array: true,",
-                  "    containsAccountVariable: \"individualAccountId\"",
+                  "    equals: {",
+                  "        accountId: Number(",
+                  "            pm.environment.get(\"individualAccountId\")",
+                  "        ),",
+                  "        status: \"APPROVED\",",
+                  "        balance: 125",
+                  "    }",
                   "});"
                 ]
               }
