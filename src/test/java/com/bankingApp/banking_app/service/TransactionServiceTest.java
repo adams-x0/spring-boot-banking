@@ -74,6 +74,10 @@ class TransactionServiceTest {
                 .thenReturn(Optional.of(destination));
         when(ownerRepository.findById(new AccountOwnerId(10L, 2L)))
                 .thenReturn(Optional.of(ownership));
+        when(ownerRepository.existsByIdAndOwnershipStatus(
+                new AccountOwnerId(10L, 2L),
+                "ACCEPTED"
+        )).thenReturn(true);
     }
 
     @ParameterizedTest
@@ -336,14 +340,20 @@ class TransactionServiceTest {
     @ParameterizedTest
     @EnumSource(Operation.class)
     void rejectsCustomerWithoutOwnership(Operation operation) {
-        when(ownerRepository.findById(new AccountOwnerId(10L, 2L)))
-                .thenReturn(Optional.empty());
+        when(ownerRepository.existsByIdAndOwnershipStatus(
+                new AccountOwnerId(10L, 2L),
+                "ACCEPTED"
+        )).thenReturn(false);
 
-        assertThrows(
-                AccessDeniedException.class,
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> perform(operation, BigDecimal.ONE)
         );
 
+        assertEquals("Account not found.", exception.getMessage());
+
+        verifyNoInteractions(accountRepository, transactionRepository);
+        verify(ownerRepository, never()).findById(any(AccountOwnerId.class));
         assertNoChanges();
     }
 
@@ -357,13 +367,15 @@ class TransactionServiceTest {
     @ParameterizedTest
     @MethodSource("unacceptedOwnerships")
     void rejectsUnacceptedOwner(Operation operation, String status) {
+        // The preliminary check passed, but the later ownership check rejects it.
         ownership.setOwnershipStatus(status);
 
         assertThrows(
-                AccessDeniedException.class,
+                ResourceNotFoundException.class,
                 () -> perform(operation, BigDecimal.ONE)
         );
 
+        verify(accountRepository).findByIdForUpdate(10L);
         assertNoChanges();
     }
 
@@ -626,6 +638,90 @@ class TransactionServiceTest {
 
         // Mockito does not roll back Java objects.
         // This checks error propagation, not database rollback.
+    }
+
+    @ParameterizedTest
+    @EnumSource(Operation.class)
+    void checksOwnershipBeforeAcquiringAccountLocks(Operation operation) {
+        perform(operation, BigDecimal.ONE);
+
+        var order = inOrder(ownerRepository, accountRepository);
+
+        order.verify(ownerRepository).existsByIdAndOwnershipStatus(
+                new AccountOwnerId(10L, 2L),
+                "ACCEPTED"
+        );
+
+        order.verify(accountRepository).findByIdForUpdate(10L);
+
+        if (operation == Operation.TRANSFER) {
+            order.verify(accountRepository).findByIdForUpdate(20L);
+        }
+
+        order.verify(ownerRepository).findById(
+                new AccountOwnerId(10L, 2L)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Operation.class)
+    void rejectsOwnershipMissingAfterPreliminaryCheck(Operation operation) {
+        when(ownerRepository.findById(new AccountOwnerId(10L, 2L)))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> perform(operation, BigDecimal.ONE)
+        );
+
+        assertNoChanges();
+    }
+
+    @ParameterizedTest
+    @EnumSource(Operation.class)
+    void preliminaryOwnershipLookupFailureDoesNotLockAccounts(
+            Operation operation
+    ) {
+        var failure =
+                new DataAccessResourceFailureException("Unavailable");
+
+        when(ownerRepository.existsByIdAndOwnershipStatus(
+                new AccountOwnerId(10L, 2L),
+                "ACCEPTED"
+        )).thenThrow(failure);
+
+        assertSame(
+                failure,
+                assertThrows(
+                        DataAccessResourceFailureException.class,
+                        () -> perform(operation, BigDecimal.ONE)
+                )
+        );
+
+        verifyNoInteractions(accountRepository, transactionRepository);
+        assertNoChanges();
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {10L, 999L})
+    void inaccessibleSourceDoesNotRevealWhetherAccountExists(Long accountId) {
+        when(ownerRepository.existsByIdAndOwnershipStatus(
+                new AccountOwnerId(accountId, 2L),
+                "ACCEPTED"
+        )).thenReturn(false);
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> service.transfer(
+                        accountId,
+                        20L,
+                        2L,
+                        BigDecimal.ONE
+                )
+        );
+
+        assertEquals("Account not found.", exception.getMessage());
+        verifyNoInteractions(accountRepository, transactionRepository);
     }
 
     private AccountResponseDTO perform(

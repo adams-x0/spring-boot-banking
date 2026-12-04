@@ -16,6 +16,11 @@ import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
 import java.util.List;
 
 @Configuration
@@ -122,11 +127,31 @@ public class SecurityConfig {
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(
                                 (request, response, exception) ->
-                                        response.setStatus(401)
+                                        writeSecurityError(
+                                                response,
+                                                HttpServletResponse.SC_UNAUTHORIZED,
+                                                """
+                                                {
+                                                  "code": "AUTHENTICATION_REQUIRED",
+                                                  "message": "Please log in to access this resource.",
+                                                  "fieldErrors": {}
+                                                }
+                                                """
+                                        )
                         )
                         .accessDeniedHandler(
                                 (request, response, exception) ->
-                                        response.setStatus(403)
+                                        writeSecurityError(
+                                                response,
+                                                HttpServletResponse.SC_FORBIDDEN,
+                                                """
+                                                {
+                                                  "code": "ACCESS_DENIED",
+                                                  "message": "You do not have permission to perform this operation.",
+                                                  "fieldErrors": {}
+                                                }
+                                                """
+                                        )
                         )
                 )
 
@@ -145,5 +170,16 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    private void writeSecurityError(
+            HttpServletResponse response,
+            int status,
+            String json
+    ) throws IOException {
+        response.setStatus(status);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType("application/json");
+        response.getWriter().write(json);
     }
 }
