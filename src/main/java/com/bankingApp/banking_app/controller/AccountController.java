@@ -31,10 +31,17 @@ public class AccountController {
 
 
     @GetMapping("/customers")
-    public ResponseEntity<List<CustomerAccountDTO>> customerWithAccountDetails() {
-        List<CustomerAccountDTO> customers =
-                userService.findAllCustomersWithAccountsDetails();
-        return ResponseEntity.ok(customers);
+    public ResponseEntity<List<CustomerAccountDTO>> customerWithAccountDetails(
+            @AuthenticationPrincipal BankUserPrincipal principal
+    ) {
+        Long authenticatedUserId =
+                principal == null ? null : principal.getUserId();
+
+        return ResponseEntity.ok(
+                userService.findAllCustomersWithAccountsDetails(
+                        authenticatedUserId
+                )
+        );
     }
 
 

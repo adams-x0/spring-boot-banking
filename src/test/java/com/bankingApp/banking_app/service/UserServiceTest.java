@@ -25,6 +25,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.security.access.AccessDeniedException;
+
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
 
@@ -72,6 +77,7 @@ public class UserServiceTest {
 
     @Test
     void customerViewIncludesLastNameAndEmail() {
+        stubStaff("EMPLOYEE");
         CustomerAccountDTO customer = new CustomerAccountDTO(
                 1L,
                 "customer_one",
@@ -88,7 +94,7 @@ public class UserServiceTest {
         when(userRepository.findAllCustomersWithAccountsDetails())
                 .thenReturn(List.of(customer));
 
-        var result = userService.findAllCustomersWithAccountsDetails();
+        var result = userService.findAllCustomersWithAccountsDetails(50L);
 
         assertEquals(1, result.size());
         assertEquals("Customer", result.get(0).getLastName());
@@ -106,6 +112,7 @@ public class UserServiceTest {
 
     @Test
     void customerWithoutAccountRemainsInResponse() {
+        stubStaff("EMPLOYEE");
         CustomerAccountDTO customer = new CustomerAccountDTO(
                 1L,
                 "customer_one",
@@ -122,7 +129,7 @@ public class UserServiceTest {
         when(userRepository.findAllCustomersWithAccountsDetails())
                 .thenReturn(List.of(customer));
 
-        var result = userService.findAllCustomersWithAccountsDetails();
+        var result = userService.findAllCustomersWithAccountsDetails(50L);
 
         assertEquals(1, result.size());
         assertEquals(
@@ -137,14 +144,108 @@ public class UserServiceTest {
 
     @Test
     void returnsEmptyCustomerList() {
+        stubStaff("EMPLOYEE");
         when(userRepository.findAllCustomersWithAccountsDetails())
                 .thenReturn(List.of());
 
-        var result = userService.findAllCustomersWithAccountsDetails();
+        var result = userService.findAllCustomersWithAccountsDetails(50L);
 
         assertTrue(result.isEmpty());
 
         verify(userRepository).findAllCustomersWithAccountsDetails();
+    }
+
+    private BankUserEntity stubStaff(String role) {
+        BankUserEntity staff = new BankUserEntity();
+        staff.setUserId(50L);
+        staff.setRole(role);
+
+        when(userRepository.findById(50L))
+                .thenReturn(Optional.of(staff));
+
+        return staff;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"EMPLOYEE", "ADMIN"})
+    void allowsBothStaffRoles(String role) {
+        stubStaff(role);
+
+        when(userRepository.findAllCustomersWithAccountsDetails())
+                .thenReturn(List.of());
+
+        var result = userService.findAllCustomersWithAccountsDetails(50L);
+
+        assertTrue(result.isEmpty());
+        verify(userRepository).findById(50L);
+        verify(userRepository).findAllCustomersWithAccountsDetails();
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(longs = {0L, -1L})
+    void rejectsInvalidAuthenticatedUserId(Long userId) {
+        assertThrows(
+                AccessDeniedException.class,
+                () -> userService.findAllCustomersWithAccountsDetails(userId)
+        );
+
+        verifyNoInteractions(userRepository);
+    }
+
+    @Test
+    void rejectsMissingStaffUser() {
+        when(userRepository.findById(50L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> userService.findAllCustomersWithAccountsDetails(50L)
+        );
+
+        verify(userRepository, never())
+                .findAllCustomersWithAccountsDetails();
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"CUSTOMER", "", "UNKNOWN"})
+    void rejectsNonStaffRole(String role) {
+        stubStaff(role);
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> userService.findAllCustomersWithAccountsDetails(50L)
+        );
+
+        verify(userRepository, never())
+                .findAllCustomersWithAccountsDetails();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"EMPLOYEE", "ADMIN"})
+    void rejectsAccessAfterStaffRoleIsRemoved(String originalRole) {
+        BankUserEntity staff = stubStaff(originalRole);
+
+        when(userRepository.findAllCustomersWithAccountsDetails())
+                .thenReturn(List.of());
+
+        // The first request is allowed.
+        userService.findAllCustomersWithAccountsDetails(50L);
+
+        // Simulate the database returning the changed role on the next request.
+        staff.setRole("CUSTOMER");
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> userService.findAllCustomersWithAccountsDetails(50L)
+        );
+
+        verify(userRepository, times(2)).findById(50L);
+
+        // Customer information was queried only before the role changed.
+        verify(userRepository, times(1))
+                .findAllCustomersWithAccountsDetails();
     }
 
 

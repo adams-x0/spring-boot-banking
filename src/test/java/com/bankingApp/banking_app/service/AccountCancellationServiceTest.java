@@ -4,7 +4,6 @@ import com.bankingApp.banking_app.exception.BadRequestException;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.exception.UnauthorizedException;
 import com.bankingApp.banking_app.repository.AccountRepository;
-import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
@@ -27,7 +26,6 @@ class AccountCancellationServiceTest {
 
     private UserRepository userRepository;
     private AccountRepository accountRepository;
-    private TransactionRepository transactionRepository;
     private AccountService service;
 
     private BankUserEntity admin;
@@ -39,12 +37,10 @@ class AccountCancellationServiceTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         accountRepository = mock(AccountRepository.class);
-        transactionRepository = mock(TransactionRepository.class);
 
         service = new AccountService(
                 userRepository,
-                accountRepository,
-                transactionRepository
+                accountRepository
         );
 
         admin = new BankUserEntity();
@@ -114,8 +110,6 @@ class AccountCancellationServiceTest {
         order.verify(accountRepository).findByIdForUpdate(10L);
         order.verify(accountRepository).save(account);
 
-        // Cancellation is not a deposit, withdrawal, or transfer.
-        verifyNoInteractions(transactionRepository);
     }
 
     @ParameterizedTest
@@ -129,7 +123,7 @@ class AccountCancellationServiceTest {
                 () -> service.cancelAccount(10L, 99L)
         );
 
-        verifyNoInteractions(accountRepository, transactionRepository);
+        verifyNoInteractions(accountRepository);
     }
 
     @Test
@@ -141,7 +135,7 @@ class AccountCancellationServiceTest {
                 () -> service.cancelAccount(10L, 99L)
         );
 
-        verifyNoInteractions(accountRepository, transactionRepository);
+        verifyNoInteractions(accountRepository);
     }
 
     @Test
@@ -224,7 +218,7 @@ class AccountCancellationServiceTest {
                 )
         );
 
-        verifyNoInteractions(accountRepository, transactionRepository);
+        verifyNoInteractions(accountRepository);
     }
 
     @Test
@@ -269,6 +263,5 @@ class AccountCancellationServiceTest {
 
     private void verifyNoSave() {
         verify(accountRepository, never()).save(any(AccountEntity.class));
-        verifyNoInteractions(transactionRepository);
     }
 }

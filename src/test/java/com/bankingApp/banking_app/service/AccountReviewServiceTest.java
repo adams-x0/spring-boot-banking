@@ -4,7 +4,6 @@ import com.bankingApp.banking_app.exception.BadRequestException;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.exception.UnauthorizedException;
 import com.bankingApp.banking_app.repository.AccountRepository;
-import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerEntity;
@@ -32,7 +31,6 @@ class AccountReviewServiceTest {
 
     private UserRepository userRepository;
     private AccountRepository accountRepository;
-    private TransactionRepository transactionRepository;
     private AccountService service;
 
     private BankUserEntity reviewer;
@@ -44,12 +42,10 @@ class AccountReviewServiceTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         accountRepository = mock(AccountRepository.class);
-        transactionRepository = mock(TransactionRepository.class);
 
         service = new AccountService(
                 userRepository,
-                accountRepository,
-                transactionRepository
+                accountRepository
         );
 
         reviewer = user(99L, "ADMIN");
@@ -118,7 +114,6 @@ class AccountReviewServiceTest {
         order.verify(accountRepository).save(account);
 
         verify(accountRepository, never()).findByAccountId(any());
-        verifyNoInteractions(transactionRepository);
     }
 
     @ParameterizedTest

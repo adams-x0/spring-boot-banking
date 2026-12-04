@@ -4,7 +4,6 @@ import com.bankingApp.banking_app.exception.BadRequestException;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.repository.AccountOwnerRepository;
 import com.bankingApp.banking_app.repository.AccountRepository;
-import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerId;
@@ -14,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -41,8 +39,6 @@ class AccountServiceTest {
     @Mock
     private AccountOwnerRepository ownerRepository;
 
-    @Mock
-    private TransactionRepository transactionRepository;
 
     @Test
     void depositNegativeAmount() {
@@ -63,7 +59,7 @@ class AccountServiceTest {
         );
 
         // Invalid amounts are rejected before loading an account.
-        verifyNoInteractions(accountRepository, transactionRepository);
+        verifyNoInteractions(accountRepository);
     }
 
     @Test
@@ -90,28 +86,28 @@ class AccountServiceTest {
     @Test
     void withdrawCustomerWithoutOwnership() {
         BankUserEntity customer = user("CUSTOMER");
-        AccountEntity account = account("APPROVED");
 
         when(userRepository.findById(10L))
                 .thenReturn(Optional.of(customer));
-        when(accountRepository.findByIdForUpdate(1L))
-                .thenReturn(Optional.of(account));
-        when(ownerRepository.findById(new AccountOwnerId(1L, 10L)))
-                .thenReturn(Optional.empty());
 
-        AccessDeniedException exception = assertThrows(
-                AccessDeniedException.class,
+        when(ownerRepository.existsByIdAndOwnershipStatus(
+                new AccountOwnerId(1L, 10L),
+                "ACCEPTED"
+        )).thenReturn(false);
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
                 () -> transactionService.withdraw(
                         1L, 10L, new BigDecimal("100.00")
                 )
         );
 
-        assertEquals(
-                "You must be an accepted owner of this account.",
-                exception.getMessage()
-        );
+        assertEquals("Account not found.", exception.getMessage());
 
-        assertUnchanged(account);
+        // Reject the request before loading or locking the account.
+        verifyNoInteractions(accountRepository);
+        verify(ownerRepository, never())
+                .findById(any(AccountOwnerId.class));
     }
 
     @Test
@@ -170,6 +166,5 @@ class AccountServiceTest {
     private void assertUnchanged(AccountEntity account) {
         assertEquals(new BigDecimal("500.00"), account.getBalance());
         verify(accountRepository, never()).save(any(AccountEntity.class));
-        verifyNoInteractions(transactionRepository);
     }
 }

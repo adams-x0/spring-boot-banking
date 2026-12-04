@@ -4,13 +4,10 @@ import com.bankingApp.banking_app.exception.BadRequestException;
 import com.bankingApp.banking_app.exception.ResourceNotFoundException;
 import com.bankingApp.banking_app.exception.UnauthorizedException;
 import com.bankingApp.banking_app.repository.AccountRepository;
-import com.bankingApp.banking_app.repository.TransactionRepository;
 import com.bankingApp.banking_app.repository.UserRepository;
 import com.bankingApp.banking_app.repository.entity.AccountEntity;
 import com.bankingApp.banking_app.repository.entity.AccountOwnerEntity;
-import com.bankingApp.banking_app.repository.entity.BankTransactionEntity;
 import com.bankingApp.banking_app.repository.entity.BankUserEntity;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,15 +21,15 @@ import java.util.Set;
 public class AccountService {
 
 
-    private UserRepository userRepository;
-    private AccountRepository accountRepository;
-    private TransactionRepository transactionRepository;
+    private final UserRepository userRepository;
+    private final AccountRepository accountRepository;
 
-    @Autowired
-    public AccountService(UserRepository userRepository, AccountRepository accountRepository, TransactionRepository transactionRepository) {
+    public AccountService(
+            UserRepository userRepository,
+            AccountRepository accountRepository
+    ) {
         this.userRepository = userRepository;
         this.accountRepository = accountRepository;
-        this.transactionRepository = transactionRepository;
     }
 
 

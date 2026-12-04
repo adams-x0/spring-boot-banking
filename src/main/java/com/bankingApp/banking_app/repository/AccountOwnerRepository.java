@@ -59,6 +59,11 @@ public interface AccountOwnerRepository
             @Param("userId") Long userId
     );
 
+    boolean existsByIdAndOwnershipStatus(
+            AccountOwnerId id,
+            String ownershipStatus
+    );
+
 }
 // Repository providing CRUD operations for account-owner relationships using a composite key.
 

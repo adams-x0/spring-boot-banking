@@ -53,7 +53,12 @@ public class TransactionService {
         validateAccountId(accountId);
         BigDecimal money = validateAmount(amount);
 
+// Reject unauthorized customers before acquiring an account lock.
+        requireOwnershipBeforeLock(actor, accountId);
+
         AccountEntity account = lockAccount(accountId);
+
+// Keep the ownership check inside the locked operation as well.
         requireOwnershipIfCustomer(actor, account);
         requireApproved(account);
 
@@ -78,7 +83,12 @@ public class TransactionService {
         validateAccountId(accountId);
         BigDecimal money = validateAmount(amount);
 
+// Reject unauthorized customers before acquiring an account lock.
+        requireOwnershipBeforeLock(actor, accountId);
+
         AccountEntity account = lockAccount(accountId);
+
+// Keep the ownership check inside the locked operation as well.
         requireOwnershipIfCustomer(actor, account);
         requireApproved(account);
         requireSufficientFunds(account, money);
@@ -109,6 +119,9 @@ public class TransactionService {
         }
 
         BigDecimal money = validateAmount(amount);
+
+        // Check ownership of the sending account before locking either account.
+        requireOwnershipBeforeLock(actor, sourceAccountId);
 
 //        Every transfer locks in the same order.
         Long firstId = Math.min(sourceAccountId, destinationAccountId);
@@ -216,15 +229,16 @@ public class TransactionService {
         }
 
         var ownership = ownerRepository.findById(
-                new AccountOwnerId(account.getAccountId(), actor.getUserId())
-        ).orElseThrow(() -> new AccessDeniedException(
-                "You must be an accepted owner of this account."
-        ));
+                new AccountOwnerId(
+                        account.getAccountId(),
+                        actor.getUserId()
+                )
+        ).orElseThrow(() ->
+                new ResourceNotFoundException("Account not found.")
+        );
 
         if (!"ACCEPTED".equals(ownership.getOwnershipStatus())) {
-            throw new AccessDeniedException(
-                    "You must be an accepted owner of this account."
-            );
+            throw new ResourceNotFoundException("Account not found.");
         }
     }
 
@@ -271,6 +285,26 @@ public class TransactionService {
 //        Flush pending account changes and the transaction record.
 //        A database failure propagates and rolls back the transaction.
         transactionRepository.saveAndFlush(transaction);
+    }
+
+    private void requireOwnershipBeforeLock(
+            BankUserEntity actor,
+            Long accountId
+    ) {
+        if ("ADMIN".equals(actor.getRole())) {
+            return;
+        }
+
+        boolean acceptedOwner =
+                ownerRepository.existsByIdAndOwnershipStatus(
+                        new AccountOwnerId(accountId, actor.getUserId()),
+                        "ACCEPTED"
+                );
+
+        if (!acceptedOwner) {
+            // Use the same response for missing and inaccessible accounts.
+            throw new ResourceNotFoundException("Account not found.");
+        }
     }
 
 }
