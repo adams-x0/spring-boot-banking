@@ -1,138 +1,150 @@
 # Project Progress
 
-Updated: November 30, 2026
+Updated: December 7, 2026
 
-This document tracks implementation, verification, remaining work, and
-shared changes for the banking API.
-
-Completed work may still be on a feature branch. Check the associated
-pull request before assuming it is available on main.
+This document records completed banking API work and the latest verified
+checkpoints. The implementation and presentation collection have been merged
+into `main`. See the [README](../README.md) for setup, API routes, and demo instructions.
 
 ## Team Responsibilities
 
 | Contributor | Primary responsibilities |
 | --- | --- |
-| Adam | Registration, authentication, individual and joint account applications, customer and admin money operations |
-| Juan | Employee customer/account viewing, approval and denial, admin account viewing/editing and cancellation |
+| Adam | Registration, authentication, individual and joint account applications, customer account viewing, and shared customer/admin money operations |
+| Juan | Employee customer/account viewing, approval and denial, and admin account operations |
 
-Each contributor owns the service tests and manual API verification
-for their features.
+Integration work connected these features to the shared entities, authentication,
+permissions, validation, and tests. Responsibilities describe the collaboration;
+Git history records individual changes.
 
-## Registration
+## Completed Implementation
 
-Implementation branch: `feature/adams-user-management`
+### Registration and Authentication
 
-### Implemented
+- Customer registration with username uniqueness, required-field, email, length,
+  and password-policy validation.
+- PBKDF2 password hashing and Have I Been Pwned password checking. Registration
+  returns `503 PASSWORD_CHECK_UNAVAILABLE` when the external check is unavailable.
+- New registrations receive the `CUSTOMER` role. Response DTOs exclude credentials.
+- Session login, current-user lookup, logout, session ID rotation, and CSRF tokens.
+- Role restrictions for customer, employee, and admin endpoints, with structured
+  validation, authentication, authorization, and service error responses.
 
-- BankUserEntity mapped to bank_users.
-- Username lookup and existence checking.
-- Registration request and response DTOs.
-- Customer registration with PBKDF2 password hashing.
-- Automatic CUSTOMER role assignment.
-- Required-field, length, email, and password-policy validation.
-- Exposed-password checking using the Have I Been Pwned range API.
-- Registration stops when password checking is unavailable.
-- Duplicate-username handling before insertion and after a database
-  uniqueness conflict.
-- Public POST /api/auth/register endpoint.
-- Shared API error responses and exception handling.
-- Responses exclude passwords and password hashes.
+### Account Applications and Joint Invitations
 
-### Manual API Verification
+- Individual applications create a pending account with zero balance and an
+  accepted ownership record for the applicant.
+- Joint applications create a separate pending account: the applicant is accepted
+  and the invited customer starts with `INVITED` ownership status.
+- Customers can view their pending invitations and accept or decline them.
+- Invitation responses verify the authenticated customer, account state, and
+  invitation state. Repeated responses and unauthorized changes are rejected.
+- Account and ownership locking coordinates invitation responses with review.
+- Joint approval requires all required owners to accept. Denial does not require
+  invitation acceptance.
 
-The Postman collection contains saved examples for:
+### Account Viewing, Review, and Cancellation
 
-| Scenario | Observed status |
+- Customers can list and view accounts they own through accepted ownerships.
+  Inaccessible account details return not found.
+- Employees and admins can view customer personal information, account details,
+  and balances through the shared ownership mappings.
+- Employees and admins can approve or deny pending applications. Review records
+  include the authenticated reviewer and timestamp.
+- Admins can list and view all accounts, including accounts in different states.
+- Admin cancellation checks account state and requires zero balance. Cancellation
+  records its actor and timestamp while preserving original review details.
+
+### Deposits, Withdrawals, and Transfers
+
+- Customer and admin endpoints use one shared `TransactionService`.
+- Customers must have accepted ownership of the account they deposit into or
+  withdraw from, and of the source account for a transfer. Admins can operate on
+  accounts without owning them.
+- Money operations require approved accounts and validate positive amounts,
+  decimal precision, balance limits, sufficient funds, and distinct transfer accounts.
+- Transfers lock accounts in a consistent order. Balance updates and transaction
+  records run in the same database transaction.
+- Service tests cover customer/admin access, successful operations, validation,
+  and rejected operations.
+
+### Persistence and Architecture
+
+- Controller, service, and repository layers use Spring Boot and Spring Data JPA.
+- `BankUserEntity`, `AccountEntity`, `AccountOwnerEntity`, and
+  `BankTransactionEntity` provide the shared persistence model.
+- Account ownership uses a composite account/user ID, status, and response dates.
+- DTOs keep HTTP responses separate from bidirectional JPA entity relationships.
+- [database/schema.sql](../database/schema.sql) defines tables and constraints.
+- PostgreSQL/AWS RDS connection settings use environment variables. Hibernate
+  validates the schema; table creation is an explicit setup step.
+
+## Verified Checkpoints
+
+The following results were recorded on December 4, 2026. They are historical
+validation results, not a new test run performed for this documentation update.
+
+| Check | Recorded result |
 | --- | --- |
-| Successful registration | 201 Created |
-| Duplicate username | 409 Conflict |
-| Invalid email | 400 Bad Request |
-| Invalid password | 400 Bad Request |
-| Malformed JSON | 400 Bad Request |
+| Maven test suite | 470 tests; 0 failures, 0 errors, 0 skipped; BUILD SUCCESS |
+| JaCoCo service line coverage | 99.77% (441 covered, 1 missed) |
+| JaCoCo service branch coverage | 100% (168 covered, 0 missed) |
+| Postman presentation run | 182 assertions passed; 0 failed, 0 skipped, 0 errors |
 
-Validation examples use the VALIDATION_FAILED error code.
+Service line coverage exceeds the project's 80% target. The JaCoCo report is
+scoped to the service package; it does not represent whole-application coverage.
+The build generates the report but does not enforce an automatic coverage threshold.
 
-### Remaining Verification
-
-- Verify the password-check service outage response through the API.
-- Verify database constraints and concurrent duplicate registrations
-  with integration checks.
-- Verify database side effects separately from HTTP responses.
-
-## Authentication and Sessions
-
-Implementation branch: `feature/adams-user-management`
-
-### Implemented
-
-- BankUserDetailsService loads users from the database.
-- BankUserPrincipal carries the user ID and role authorities.
-- AuthenticationManager uses DaoAuthenticationProvider and the existing
-  PBKDF2 password encoder.
-- JSON login through POST /api/auth/login.
-- Successful authentication is saved in the HTTP session.
-- Session ID rotation after login.
-- GET /api/auth/me returns the authenticated user's ID, username,
-  and role.
-- GET /api/auth/csrf provides a CSRF token.
-- Login and logout require a valid CSRF token.
-- POST /api/auth/logout invalidates the session and clears authentication.
-- Incorrect credentials return 401 with INVALID_CREDENTIALS.
-- Authentication infrastructure failures have a generic 503 handler.
-- Authentication responses exclude passwords and password hashes.
-
-The AuthenticationException import in GlobalExceptionHandler was
-corrected to use Spring Security's exception type. The negative-login
-response now includes the expected JSON error body.
-
-### Manual API Verification
-
-The Postman collection contains saved examples for:
-
-| Scenario | Observed status |
-| --- | --- |
-| Access current-user endpoint before login | 401 Unauthorized |
-| Retrieve CSRF token | 200 OK |
-| Login with valid credentials | 200 OK |
-| Access current-user endpoint after login | 200 OK |
-| Retrieve a fresh CSRF token after login | 200 OK |
-| Logout | 204 No Content |
-| Access current-user endpoint after logout | 401 Unauthorized |
-| Login with an incorrect password | 401 with INVALID_CREDENTIALS |
-| Login without a CSRF token | 403 Forbidden |
-
-These examples document manual results. They are not automated
-Postman assertions.
-
-### Remaining Verification
-
-- Confirm the combined service test run after the login changes.
-- Manually verify unknown-user login and invalid login request bodies.
-- Verify the authentication infrastructure failure response.
-- Employee/admin endpoint authorization will be verified when those
-  endpoints are implemented.
-
-## Automated Test Status
-
-Previously confirmed passing runs:
-
-- 78 tests covering registration service behavior, request DTO validation,
-  and password-checker behavior with simulated HTTP responses.
-- 18 tests covering RegistrationServiceTest and BankUserDetailsServiceTest.
-
-These runs overlap and must not be added together as a unique test total.
-
-LoginServiceTest was supplied with six cases covering:
-
-- Successful CUSTOMER, EMPLOYEE, and ADMIN authentication.
-- Incorrect password.
-- Unknown username.
-- Database failure.
-
-The successful-login cases also check credential erasure and confirm
-that login does not write user records.
-
-Run the combined service checkpoint:
+To repeat verification from the repository root:
 
 ```powershell
-.\mvnw.cmd "-Dtest=RegistrationServiceTest,BankUserDetailsServiceTest,LoginServiceTest" test
+.\mvnw.cmd clean verify
+Start-Process '.\target\site\jacoco\index.html'
+```
+
+Unit tests do not establish real database concurrency or rollback behavior by
+themselves. Those require separate database integration checks.
+
+## Postman Presentation
+
+The [PRESENT collection](../postman/PRESENT.postman_collection.json) organizes the demo into:
+
+1. Registration and duplicate-username rejection.
+2. Customer login and individual/joint account applications.
+3. Joint invitation viewing and acceptance.
+4. Employee customer viewing and application review.
+5. Customer deposits, withdrawals, and transfers.
+6. Invalid amounts, insufficient funds, ownership, role, and CSRF checks.
+7. Admin account viewing, review, money operations, and cancellation.
+8. Logout and confirmation that the session ended.
+
+Scripts capture IDs and CSRF tokens and check response status and expected data.
+Session setup switches users for the relevant role demonstrations. The completed
+run verifies the collection's configured assertions, rather than every possible
+API behavior.
+
+For another complete run, use fresh customer usernames and the matching demo
+environment. Ensure employee/admin users exist, clear stale session state, and
+let the collection capture new account IDs. Repeating money requests changes
+balances, so fixed balance expectations require the intended request order.
+
+## Remaining Checks and Optional Work
+
+The required feature implementation and recorded automated/API checkpoints are
+complete. Remaining verification and optional improvements are:
+
+- Exercise concurrent withdrawals/transfers, competing registrations, and rollback
+  behavior against PostgreSQL with dedicated integration checks.
+- Repeat Maven and Postman verification after subsequent application changes.
+- Confirm RDS connectivity, demo users, and external password-check availability
+  before presenting on another machine or environment.
+- Optional: add a reusable SQL sample-data script.
+- Optional stretch goal: create a stored procedure and invoke it from the application.
+  This is not implemented and is not a mandatory project requirement.
+
+## Documentation
+
+- README updated with features, setup, permissions, API routes, test commands,
+  coverage results, and presentation instructions.
+- This progress tracker replaces the November 30 checkpoint, which only covered
+  early registration and session work and no longer reflected the merged project.
